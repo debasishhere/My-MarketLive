@@ -113,7 +113,7 @@ def main(pw):
         r = subprocess.run([test, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktop'], timeout=120); ok('installs without questions', r.returncode == 0 and os.path.exists(EXE), r.returncode); start(EXE); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 30)); time.sleep(27); shot('update-0')
         g = gold(0, 110); ok('the app shows by itself that there is a new version', g); g and click(*g); time.sleep(1.5); shot('update-1')
         bad_ = bytearray(good); bad_[4000000] ^= 1; open(new, 'wb').write(bad_); g = gold(380); ok('the page of the new version has its button', g); g and click(*g); time.sleep(5); shot('update-2'); ok('a changed file was deleted, nothing was installed', not folder(DATA + r'\update') and reg(UN, 'DisplayVersion') == '2.1', folder(DATA + r'\update')); open(new, 'wb').write(good)
-        t = time.time(); g = gold(380); g and click(*g)
+        g = gold(380); say(f'     clicks at {g}'); t = time.time(); g and click(*g)
         for i in range(14): shot(f'update-3-{i:02d}'); time.sleep(.3)
         ok('installed 2.2', wait(lambda: reg(UN, 'DisplayVersion') == '2.2', 60), reg(UN, 'DisplayVersion')); ok('the app is back by itself', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 60)); say(f'     back after {time.time() - t:.1f} s'); time.sleep(7); shot('update-4'); copylog('update')
         d = json.load(open(DATA + r'\data\settings.txt', encoding='utf8')); say('     kept: ' + json.dumps(d)[:400]); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d.get('lists') or d.get('watch')) and len(d['alerts']) == 1)
@@ -130,7 +130,7 @@ def copylog(k):
 def click(x, y): # inside the app's window, from its upper left corner
     w = win('My Market Live', 'MyMarketLiveWindow'); front(w); pyautogui.click(w[3][0] + x, w[3][1] + y); time.sleep(.3)
 def gold(x0, x1=9999): # the middle of the marigold button between these x in the app's window
-    w = win('My Market Live', 'MyMarketLiveWindow'); front(w); l, t, r, b = w[3]; im = pyautogui.screenshot().convert('RGB').crop((l, t, r, b)); px = im.load(); P = [(x, y) for y in range(60, im.height, 2) for x in range(max(6, x0), min(im.width, x1), 2) if abs(px[x, y][0] - 255) < 4 and abs(px[x, y][1] - 179) < 4 and abs(px[x, y][2] - 26) < 6]
+    w = win('My Market Live', 'MyMarketLiveWindow'); front(w); l, t, r, b = w[3]; pyautogui.moveTo((l + r) // 2, t + 12); time.sleep(.6); im = pyautogui.screenshot().convert('RGB').crop((l, t, r, b)); px = im.load(); P = [(x, y) for y in range(60, im.height, 2) for x in range(max(6, x0), min(im.width, x1), 2) if abs(px[x, y][0] - 255) < 4 and abs(px[x, y][1] - 179) < 4 and abs(px[x, y][2] - 26) < 6]
     if len(P) < 60: return None
     ys = sorted(y for _, y in P); y = ys[len(ys) // 2]; xs = sorted(x for x, yy in P if abs(yy - y) < 20); return xs[len(xs) // 2], y
 def by_hand():
