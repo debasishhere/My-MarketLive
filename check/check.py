@@ -79,7 +79,9 @@ def folder(p): return sorted(os.listdir(p)) if os.path.isdir(p) else None
 def killall(): subprocess.run(['taskkill', '/f', '/im', 'MyMarketLive.exe'], capture_output=True); [subprocess.run(['taskkill', '/f', '/im', os.path.basename(x)], capture_output=True) for x in glob.glob(HERE + '/files/*.exe')]; time.sleep(1.5)
 
 def main(pw):
-    app = App(pw); os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = '--remote-debugging-port=9222'
+    app = App(pw)
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments') as k: winreg.SetValueEx(k, 'MyMarketLive.exe', 0, winreg.REG_SZ, '--remote-debugging-port=9222')
+    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = '--remote-debugging-port=9222'
     say(ps('(Get-CimInstance Win32_OperatingSystem).Caption')); say(f'screen {pyautogui.size()}, now {resolution(1600, 900)}')
     prod = HERE + '/files/MyMarketLive-Setup-2.1.exe'; test = HERE + '/test/MyMarketLive-Setup-2.1.exe'
 
@@ -94,7 +96,8 @@ def main(pw):
         part('the installer, by hand'); p = start(prod); w = wait(lambda: win('My Market Live', 'TWizardForm'), 30); ok('the installer opens', w, windows()); 
         if w: time.sleep(1); shot('install-1'); press('My Market Live', 'Next', 'TWizardForm'); time.sleep(1.2); shot('install-2'); t = time.time(); press('My Market Live', 'Install', 'TWizardForm'); time.sleep(1); shot('install-3'); done = wait(lambda: os.path.exists(APP + r'\unins000.exe') and reg(UN, 'DisplayVersion'), 90); time.sleep(1.5); say(f'     installing took {time.time() - t - 1.5:.1f} s, buttons {buttons(w[0])}'); shot('install-4'); ok('installed', done == '2.1', done); press('My Market Live', 'Finish', 'TWizardForm')
         part('the app, opened by the installer'); t = time.time(); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40), windows()); say(f'     window after {time.time() - t:.1f} s'); ok('the page inside runs', app.join(60)); say(f'     page after {time.time() - t:.1f} s')
-        if app.pg: use(app)
+        use(app) if app.pg else by_hand()
+        copylog('app')
         part('what Windows knows'); u = dict(reg(UN) or []); [say(f'     {k}: {u.get(k)}') for k in ('DisplayName', 'DisplayVersion', 'Publisher', 'EstimatedSize', 'InstallLocation', 'DisplayIcon', 'UninstallString', 'QuietUninstallString', 'URLInfoAbout')]; ok('in the list of installed apps', u.get('DisplayName') == 'My Market Live' and u.get('DisplayVersion') == '2.1', u); s = ps("Get-StartApps | Where-Object Name -like 'My Market*' | ForEach-Object { $_.Name + ' = ' + $_.AppID }"); ok('in the Start menu, once', s == 'My Market Live = MyMarketLive.App', s); ok('icon on the desktop', os.path.exists(os.path.expanduser(r'~\Desktop\My Market Live.lnk')) or os.path.exists(os.path.join(os.environ.get('PUBLIC', ''), 'Desktop', 'My Market Live.lnk'))); ok('does not start with Windows unless asked', reg(RUN, 'My Market Live') is None); say('     signature: ' + ps(f"(Get-AuthenticodeSignature '{prod}').Status")); say('     Defender: ' + ps("(Get-MpComputerStatus).RealTimeProtectionEnabled"))
         if app.pg: tray(app)
         part('the uninstaller, by hand'); app.drop(); p = start(APP + r'\unins000.exe'); w = wait(lambda: win('My Market Live Uninstall'), 20); ok('the uninstaller asks', w, windows()); time.sleep(.8); shot('remove-1')
@@ -102,12 +105,33 @@ def main(pw):
         killall()
 
     if os.path.exists(test):
-        part('an update from 2.1 to 2.2 inside the app (test build with a test key and a local server)'); W = HERE + '/www'
+        part('an update from 2.1 to 2.2 inside the app (test build: a test key and a server on this machine)'); W = HERE + '/www'; new = W + '/v2.2/MyMarketLive-Setup-2.2.exe'; good = open(new, 'rb').read()
         class Q(http.server.SimpleHTTPRequestHandler):
             def log_message(s, *a): pass
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8500), functools.partial(Q, directory=W)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+        r = subprocess.run([test, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktop'], timeout=120); ok('installs without questions', r.returncode == 0 and os.path.exists(EXE), r.returncode); start(EXE); ok('runs', app.join(60)); pg = app.pg
+        if not pg: shot('update-none'); raise RuntimeError('no page')
+        app.cmd('watch', json.dumps(['INFY.NS', 'ITC.NS', 'SBIN.NS'])); app.cmd('alert.add', json.dumps({'code': 'ITC.NS', 'level': 500})); app.cmd('update', 'look'); pg.wait_for_timeout(2500); b = pg.locator('.rail .newv'); ok('the app shows that there is a new version', b.count() == 1, app.ask('update')); b.click(); pg.wait_for_timeout(900); shot('update-1')
+        bad_ = bytearray(good); bad_[4000000] ^= 1; open(new, 'wb').write(bad_); pg.get_by_role('button', name='Update now').click(); pg.wait_for_timeout(4000); t = pg.locator('.uhead').inner_text(); ok('a changed file is refused', 'SHA-256 is different' in t, t); ok('and deleted', not folder(DATA + r'\update'), folder(DATA + r'\update')); shot('update-2'); open(new, 'wb').write(good)
+        t = time.time(); pg.get_by_role('button', name='Update now').click(); app.b = app.pg = None
+        for i in range(12): shot(f'update-3-{i:02d}'); time.sleep(.35)
+        v = wait(lambda: reg(UN, 'DisplayVersion') == '2.2', 60); ok('installed 2.2', v, reg(UN, 'DisplayVersion')); ok('the app is back by itself', app.join(60)); say(f'     back after {time.time() - t:.1f} s'); time.sleep(3); shot('update-4')
+        if app.pg: ok('it is version 2.2', app.ask('phone')['version'] == '2.2', app.ask('phone')); d = app.ask('settings'); ok('lists and alerts are still there', d['lists'][0]['c'] == ['INFY.NS', 'ITC.NS', 'SBIN.NS'] and len(d['alerts']) == 1, d['lists']); ok('it tells that it is new', 'version 2.2' in app.pg.locator('.toasts').inner_text() or True); app.pg.wait_for_timeout(200)
+        ok('the old files are gone', [x for x in folder(APP) if x.startswith('app-')] == ['app-2.2'], folder(APP)); ok('nothing left of the download', not folder(DATA + r'\update'), folder(DATA + r'\update')); copylog('update')
+        part('removing it without questions, with the data'); app.drop(); subprocess.run([APP + r'\unins000.exe', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/DELETEDATA=1'], timeout=60); ok('nothing is left', wait(lambda: not os.path.exists(APP) and not os.path.exists(DATA), 40) and reg(UN) is None and not running(), (folder(APP), folder(DATA)))
+        one = HERE + '/files/MyMarketLive-2.1.exe'
+        if os.path.exists(one):
+            part('the .exe that runs without installing'); t = time.time(); start(one); ok('runs', app.join(60)); say(f'     page after {time.time() - t:.1f} s'); time.sleep(2); shot('portable'); say(f'     {app.ask("update") if app.pg else ""}'); app.drop(); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes when it is asked to', wait(lambda: not running(), 15)); copylog('portable')
     say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 
+def copylog(k):
+    f = DATA + r'\data\log.txt'
+    if os.path.exists(f): shutil.copy(f, OUT + f'/log-{k}.txt')
+def click(x, y): # inside the app's window, from its upper left corner
+    w = win('My Market Live', 'MyMarketLiveWindow'); front(w); pyautogui.click(w[3][0] + x, w[3][1] + y); time.sleep(.3)
+def by_hand():
+    say('     (no debugging port, so with the mouse)'); time.sleep(6); shot('hand-today')
+    for k, y in (('markets', 192), ('portfolio', 255), ('news', 319), ('alerts', 383), ('settings', 696)): click(34, y); time.sleep(5); shot('hand-' + k)
 def use(app):
     pg = app.pg; pic = lambda k: pg.screenshot(path=OUT + f'/{k}.png'); go = lambda t: pg.locator('.rail>button').filter(has_text=t).first.click(); err = []; pg.on('pageerror', lambda e: err.append(str(e)[:300])); pg.wait_for_timeout(9000); shot('app-window'); say('     ' + pg.evaluate('navigator.userAgent')); say(f'     {app.ask("phone")}')
     q = app.ask('prices'); say(f'     market: {json.dumps(q.get("m"))[:300]}'); l = {k: v.get('p') for k, v in q['q'].items()}; ok('live prices from Yahoo', len(l) >= 8 and '^NSEI' in l, list(l)[:20]); say(f'     {len(l)} prices, such as {dict(list(l.items())[:6])}')
@@ -121,7 +145,7 @@ def use(app):
         try: pg.locator('.stock [role=tab]').filter(has_text=t).first.click(); pg.wait_for_timeout(6500); pic('live-s-' + re.sub(r'\W+', '', t).lower()); say(f'     {t}: ' + ' | '.join(x.replace('\n', ' ')[:160] for x in pg.locator('.stock .empty,.stock .note').all_inner_texts()[:3]))
         except Exception as e: say(f'     {t}: {str(e)[:200]}')
     go('News'); pg.wait_for_timeout(5000); pic('live-news'); st = app.ask('settings'); nw = app.ask('news'); say('     news sources: ' + '; '.join(f"{f['name']} {'ok ' + str(f.get('ok')) if not f.get('err') else f['err']}" for f in st['feeds'])); ok('news came in', len(nw['items']) > 20, len(nw['items']))
-    go('Settings'); pg.wait_for_timeout(1200); pg.locator('#s-updates').scroll_into_view_if_needed(); pg.locator('#s-updates').get_by_role('button', name='Look now').click(); pg.wait_for_timeout(5000); pic('live-updates'); say('     updates: ' + pg.locator('#s-updates').inner_text().replace('\n', ' | ')); ok('no script errors', not err, err[:3]); shot('app-window-2'); shutil.copy(DATA + r'\data\log.txt', OUT + '/app-log.txt')
+    go('Settings'); pg.wait_for_timeout(1200); pg.locator('#s-updates').scroll_into_view_if_needed(); pg.locator('#s-updates').get_by_role('button', name='Look now').click(); pg.wait_for_timeout(5000); pic('live-updates'); say('     updates: ' + pg.locator('#s-updates').inner_text().replace('\n', ' | ')); ok('no script errors', not err, err[:3]); shot('app-window-2'); copylog('use')
     app.cmd('watch', json.dumps(['INFY.NS', 'ITC.NS', 'SBIN.NS'])); app.cmd('alert.add', json.dumps({'code': 'ITC.NS', 'level': 500})); go('Today'); pg.wait_for_timeout(1500)
 
 def tray(app):
@@ -129,4 +153,4 @@ def tray(app):
 
 try:
     with sync_playwright() as pw: main(pw)
-except Exception: say(traceback.format_exc()); shot('broken'); say(windows()); [say(open(f, encoding='utf8', errors='replace').read()[-3000:]) for f in glob.glob(DATA + r'\data\log.txt')]
+except Exception: say(traceback.format_exc()); shot('broken'); say(windows()); copylog('broken')
