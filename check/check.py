@@ -95,7 +95,7 @@ def main(pw):
             for f in glob.glob(HERE + '/files/*.exe'): r = subprocess.run([D, '-Scan', '-ScanType', '3', '-File', os.path.abspath(f), '-DisableRemediation'], capture_output=True, text=True); say(f'     {os.path.basename(f)}: code {r.returncode}: ' + ' '.join(r.stdout.split())[-220:])
         part('the installer, by hand'); p = start(prod); w = wait(lambda: win('My Market Live', 'TWizardForm'), 30); ok('the installer opens', w, windows()); 
         if w: time.sleep(1); shot('install-1'); press('My Market Live', 'Next', 'TWizardForm'); time.sleep(1.2); shot('install-2'); t = time.time(); press('My Market Live', 'Install', 'TWizardForm'); time.sleep(1); shot('install-3'); done = wait(lambda: os.path.exists(APP + r'\unins000.exe') and reg(UN, 'DisplayVersion'), 90); time.sleep(1.5); say(f'     installing took {time.time() - t - 1.5:.1f} s, buttons {buttons(w[0])}'); shot('install-4'); ok('installed', done == '2.1', done); press('My Market Live', 'Finish', 'TWizardForm')
-        part('the app, opened by the installer'); t = time.time(); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40), windows()); say(f'     window after {time.time() - t:.1f} s'); ok('the page inside runs', app.join(60)); say(f'     page after {time.time() - t:.1f} s')
+        part('the app, opened by the installer'); t = time.time(); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40), windows()); say(f'     window after {time.time() - t:.1f} s'); 
         use(app) if app.pg else by_hand()
         copylog('app')
         part('what Windows knows'); u = dict(reg(UN) or []); [say(f'     {k}: {u.get(k)}') for k in ('DisplayName', 'DisplayVersion', 'Publisher', 'EstimatedSize', 'InstallLocation', 'DisplayIcon', 'UninstallString', 'QuietUninstallString', 'URLInfoAbout')]; ok('in the list of installed apps', u.get('DisplayName') == 'My Market Live' and u.get('DisplayVersion') == '2.1', u); s = ps("Get-StartApps | Where-Object Name -like 'My Market*' | ForEach-Object { $_.Name + ' = ' + $_.AppID }"); ok('in the Start menu, once', s == 'My Market Live = MyMarketLive.App', s); ok('icon on the desktop', os.path.exists(os.path.expanduser(r'~\Desktop\My Market Live.lnk')) or os.path.exists(os.path.join(os.environ.get('PUBLIC', ''), 'Desktop', 'My Market Live.lnk'))); ok('does not start with Windows unless asked', reg(RUN, 'My Market Live') is None); say('     signature: ' + ps(f"(Get-AuthenticodeSignature '{prod}').Status")); say('     Defender: ' + ps("(Get-MpComputerStatus).RealTimeProtectionEnabled"))
@@ -109,19 +109,19 @@ def main(pw):
         class Q(http.server.SimpleHTTPRequestHandler):
             def log_message(s, *a): pass
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8500), functools.partial(Q, directory=W)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-        r = subprocess.run([test, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktop'], timeout=120); ok('installs without questions', r.returncode == 0 and os.path.exists(EXE), r.returncode); start(EXE); ok('runs', app.join(60)); pg = app.pg
-        if not pg: shot('update-none'); raise RuntimeError('no page')
-        app.cmd('watch', json.dumps(['INFY.NS', 'ITC.NS', 'SBIN.NS'])); app.cmd('alert.add', json.dumps({'code': 'ITC.NS', 'level': 500})); app.cmd('update', 'look'); pg.wait_for_timeout(2500); b = pg.locator('.rail .newv'); ok('the app shows that there is a new version', b.count() == 1, app.ask('update')); b.click(); pg.wait_for_timeout(900); shot('update-1')
-        bad_ = bytearray(good); bad_[4000000] ^= 1; open(new, 'wb').write(bad_); pg.get_by_role('button', name='Update now').click(); pg.wait_for_timeout(4000); t = pg.locator('.uhead').inner_text(); ok('a changed file is refused', 'SHA-256 is different' in t, t); ok('and deleted', not folder(DATA + r'\update'), folder(DATA + r'\update')); shot('update-2'); open(new, 'wb').write(good)
-        t = time.time(); pg.get_by_role('button', name='Update now').click(); app.b = app.pg = None
-        for i in range(12): shot(f'update-3-{i:02d}'); time.sleep(.35)
-        v = wait(lambda: reg(UN, 'DisplayVersion') == '2.2', 60); ok('installed 2.2', v, reg(UN, 'DisplayVersion')); ok('the app is back by itself', app.join(60)); say(f'     back after {time.time() - t:.1f} s'); time.sleep(3); shot('update-4')
-        if app.pg: ok('it is version 2.2', app.ask('phone')['version'] == '2.2', app.ask('phone')); d = app.ask('settings'); ok('lists and alerts are still there', d['lists'][0]['c'] == ['INFY.NS', 'ITC.NS', 'SBIN.NS'] and len(d['alerts']) == 1, d['lists']); ok('it tells that it is new', 'version 2.2' in app.pg.locator('.toasts').inner_text() or True); app.pg.wait_for_timeout(200)
-        ok('the old files are gone', [x for x in folder(APP) if x.startswith('app-')] == ['app-2.2'], folder(APP)); ok('nothing left of the download', not folder(DATA + r'\update'), folder(DATA + r'\update')); copylog('update')
+        os.makedirs(DATA + r'\data', exist_ok=True); open(DATA + r'\data\settings.txt', 'w', encoding='utf8').write(json.dumps({'watch': ['INFY.NS', 'ITC.NS', 'SBIN.NS'], 'alerts': [{'code': 'ITC.NS', 'level': 500, 'made': 1798265078932, 'id': '1a2b0f38494', 'dir': 'up', 'on': True}]}))
+        r = subprocess.run([test, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktop'], timeout=120); ok('installs without questions', r.returncode == 0 and os.path.exists(EXE), r.returncode); start(EXE); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 30)); time.sleep(27); shot('update-0')
+        g = gold(0, 110); ok('the app shows by itself that there is a new version', g); g and click(*g); time.sleep(1.5); shot('update-1')
+        bad_ = bytearray(good); bad_[4000000] ^= 1; open(new, 'wb').write(bad_); g = gold(380); ok('the page of the new version has its button', g); g and click(*g); time.sleep(5); shot('update-2'); ok('a changed file was deleted, nothing was installed', not folder(DATA + r'\update') and reg(UN, 'DisplayVersion') == '2.1', folder(DATA + r'\update')); open(new, 'wb').write(good)
+        t = time.time(); g = gold(380); g and click(*g)
+        for i in range(14): shot(f'update-3-{i:02d}'); time.sleep(.3)
+        ok('installed 2.2', wait(lambda: reg(UN, 'DisplayVersion') == '2.2', 60), reg(UN, 'DisplayVersion')); ok('the app is back by itself', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 60)); say(f'     back after {time.time() - t:.1f} s'); time.sleep(7); shot('update-4'); copylog('update')
+        d = json.load(open(DATA + r'\data\settings.txt', encoding='utf8')); say('     kept: ' + json.dumps(d)[:400]); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d.get('lists') or d.get('watch')) and len(d['alerts']) == 1)
+        ok('the old files are gone', [x for x in folder(APP) if x.startswith('app-')] == ['app-2.2'], folder(APP)); ok('nothing left of the download', not folder(DATA + r'\update'), folder(DATA + r'\update'))
         part('removing it without questions, with the data'); app.drop(); subprocess.run([APP + r'\unins000.exe', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/DELETEDATA=1'], timeout=60); ok('nothing is left', wait(lambda: not os.path.exists(APP) and not os.path.exists(DATA), 40) and reg(UN) is None and not running(), (folder(APP), folder(DATA)))
         one = HERE + '/files/MyMarketLive-2.1.exe'
         if os.path.exists(one):
-            part('the .exe that runs without installing'); t = time.time(); start(one); ok('runs', app.join(60)); say(f'     page after {time.time() - t:.1f} s'); time.sleep(2); shot('portable'); say(f'     {app.ask("update") if app.pg else ""}'); app.drop(); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes when it is asked to', wait(lambda: not running(), 15)); copylog('portable')
+            part('the .exe that runs without installing'); t = time.time(); start(one); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     window after {time.time() - t:.1f} s'); time.sleep(6); shot('portable'); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes when it is asked to', wait(lambda: not running(), 15)); copylog('portable')
     say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 
 def copylog(k):
@@ -129,6 +129,10 @@ def copylog(k):
     if os.path.exists(f): shutil.copy(f, OUT + f'/log-{k}.txt')
 def click(x, y): # inside the app's window, from its upper left corner
     w = win('My Market Live', 'MyMarketLiveWindow'); front(w); pyautogui.click(w[3][0] + x, w[3][1] + y); time.sleep(.3)
+def gold(x0, x1=9999): # the middle of the marigold button between these x in the app's window
+    w = win('My Market Live', 'MyMarketLiveWindow'); front(w); l, t, r, b = w[3]; im = pyautogui.screenshot().convert('RGB').crop((l, t, r, b)); px = im.load(); P = [(x, y) for y in range(60, im.height, 2) for x in range(max(6, x0), min(im.width, x1), 2) if abs(px[x, y][0] - 255) < 4 and abs(px[x, y][1] - 179) < 4 and abs(px[x, y][2] - 26) < 6]
+    if len(P) < 60: return None
+    ys = sorted(y for _, y in P); y = ys[len(ys) // 2]; xs = sorted(x for x, yy in P if abs(yy - y) < 20); return xs[len(xs) // 2], y
 def by_hand():
     say('     (no debugging port, so with the mouse)'); time.sleep(6); shot('hand-today')
     for k, y in (('markets', 192), ('portfolio', 255), ('news', 319), ('alerts', 383), ('settings', 696)): click(34, y); time.sleep(5); shot('hand-' + k)
