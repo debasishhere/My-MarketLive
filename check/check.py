@@ -35,7 +35,24 @@ def wait(f, seconds=30, step=.25):
         time.sleep(step)
     return None
 def win(title='', cls=''): return next((w for w in windows() if (not title or title in w[1]) and (not cls or cls in w[2])), None)
-def front(w): U.ShowWindow(w[0], 5); pyautogui.press('alt'); U.SetForegroundWindow(w[0]); time.sleep(.4)
+def front(w): U.ShowWindow(w[0], 5); U.SetForegroundWindow(w[0]); time.sleep(.4)
+def buttons(h):
+    l = []
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def f(c, _):
+        t = ctypes.create_unicode_buffer(300); U.GetWindowTextW(c, t, 300); r = wintypes.RECT(); U.GetWindowRect(c, ctypes.byref(r))
+        if U.IsWindowVisible(c) and t.value: l.append((t.value.replace('&', ''), (r.left + r.right) // 2, (r.top + r.bottom) // 2))
+        return True
+    U.EnumChildWindows(h, f, 0); return l
+def press(title, text, cls='', seconds=15):
+    def go():
+        for w in windows():
+            if title in w[1] and (not cls or cls in w[2]):
+                for t, x, y in buttons(w[0]):
+                    if t.startswith(text): front(w); pyautogui.click(x, y); return True
+    r = wait(go, seconds)
+    if not r: say(f'     no button {text}: {[(w[1], buttons(w[0])) for w in windows() if title in w[1]]}')
+    return r
 def running(): return 'MyMarketLive' in subprocess.run(['tasklist', '/fo', 'csv'], capture_output=True, text=True).stdout
 def ps(c): return subprocess.run(['powershell', '-NoProfile', '-Command', c], capture_output=True, text=True).stdout.strip()
 def resolution(w, h):
@@ -70,21 +87,25 @@ def main(pw):
         part('the files and their .sha256')
         for f in sorted(glob.glob(HERE + '/files/*.sha256')):
             h, name = open(f).read().split(); mine = ps(f"(Get-FileHash '{HERE}/files/{name}').Hash").lower() if os.path.exists(f'{HERE}/files/{name}') else '-'; ok(f'{name} fits to its .sha256', mine == h, mine)
+        part('what Windows Defender says'); D = r'C:\Program Files\Windows Defender\MpCmdRun.exe'
+        if os.path.exists(D):
+            say('     ' + subprocess.run([D, '-SignatureUpdate'], capture_output=True, text=True).stdout.strip().replace('\n', ' ')[-160:]); say('     signatures from ' + ps('(Get-MpComputerStatus).AntivirusSignatureLastUpdated'))
+            for f in glob.glob(HERE + '/files/*.exe'): r = subprocess.run([D, '-Scan', '-ScanType', '3', '-File', os.path.abspath(f), '-DisableRemediation'], capture_output=True, text=True); say(f'     {os.path.basename(f)}: code {r.returncode}: ' + ' '.join(r.stdout.split())[-220:])
         part('the installer, by hand'); p = start(prod); w = wait(lambda: win('My Market Live', 'TWizardForm'), 30); ok('the installer opens', w, windows()); 
-        if w: front(w); time.sleep(1); shot('install-1'); pyautogui.press('enter'); time.sleep(1.2); shot('install-2'); t = time.time(); pyautogui.press('enter'); time.sleep(1.5); shot('install-3'); done = wait(lambda: os.path.exists(APP + r'\unins000.exe') and reg(UN, 'DisplayVersion'), 90); time.sleep(1.5); say(f'     installing took {time.time() - t - 1.5:.1f} s'); shot('install-4'); ok('installed', done == '2.1', done); pyautogui.press('enter')
+        if w: time.sleep(1); shot('install-1'); press('My Market Live', 'Next', 'TWizardForm'); time.sleep(1.2); shot('install-2'); t = time.time(); press('My Market Live', 'Install', 'TWizardForm'); time.sleep(1); shot('install-3'); done = wait(lambda: os.path.exists(APP + r'\unins000.exe') and reg(UN, 'DisplayVersion'), 90); time.sleep(1.5); say(f'     installing took {time.time() - t - 1.5:.1f} s, buttons {buttons(w[0])}'); shot('install-4'); ok('installed', done == '2.1', done); press('My Market Live', 'Finish', 'TWizardForm')
         part('the app, opened by the installer'); t = time.time(); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40), windows()); say(f'     window after {time.time() - t:.1f} s'); ok('the page inside runs', app.join(60)); say(f'     page after {time.time() - t:.1f} s')
         if app.pg: use(app)
         part('what Windows knows'); u = dict(reg(UN) or []); [say(f'     {k}: {u.get(k)}') for k in ('DisplayName', 'DisplayVersion', 'Publisher', 'EstimatedSize', 'InstallLocation', 'DisplayIcon', 'UninstallString', 'QuietUninstallString', 'URLInfoAbout')]; ok('in the list of installed apps', u.get('DisplayName') == 'My Market Live' and u.get('DisplayVersion') == '2.1', u); s = ps("Get-StartApps | Where-Object Name -like 'My Market*' | ForEach-Object { $_.Name + ' = ' + $_.AppID }"); ok('in the Start menu, once', s == 'My Market Live = MyMarketLive.App', s); ok('icon on the desktop', os.path.exists(os.path.expanduser(r'~\Desktop\My Market Live.lnk')) or os.path.exists(os.path.join(os.environ.get('PUBLIC', ''), 'Desktop', 'My Market Live.lnk'))); ok('does not start with Windows unless asked', reg(RUN, 'My Market Live') is None); say('     signature: ' + ps(f"(Get-AuthenticodeSignature '{prod}').Status")); say('     Defender: ' + ps("(Get-MpComputerStatus).RealTimeProtectionEnabled"))
         if app.pg: tray(app)
         part('the uninstaller, by hand'); app.drop(); p = start(APP + r'\unins000.exe'); w = wait(lambda: win('My Market Live Uninstall'), 20); ok('the uninstaller asks', w, windows()); time.sleep(.8); shot('remove-1')
-        if w: front(w); pyautogui.hotkey('alt', 'y'); time.sleep(2.5); shot('remove-2'); pyautogui.press('enter'); gone = wait(lambda: not os.path.exists(APP), 40); time.sleep(1); shot('remove-3'); pyautogui.press('enter'); ok('the app was closed and removed', gone and not running(), folder(APP)); ok('lists and alerts stayed', os.path.exists(DATA + r'\data\settings.txt'), folder(DATA)); say(f'     left: {folder(DATA)}'); ok('nothing left in the lists of Windows', reg(UN) is None and not ps("Get-StartApps | Where-Object Name -like 'My Market*'"))
+        if w: press('My Market Live Uninstall', 'Yes'); time.sleep(2.5); shot('remove-2'); press('My Market Live', 'Keep them'); gone = wait(lambda: not os.path.exists(APP), 40); time.sleep(1); shot('remove-3'); press('My Market Live Uninstall', 'OK'); ok('the app was closed and removed', gone and not running(), folder(APP)); ok('lists and alerts stayed', os.path.exists(DATA + r'\data\settings.txt'), folder(DATA)); say(f'     left: {folder(DATA)}'); ok('nothing left in the lists of Windows', reg(UN) is None and not ps("Get-StartApps | Where-Object Name -like 'My Market*'"))
         killall()
 
     if os.path.exists(test):
         part('an update from 2.1 to 2.2 inside the app (test build with a test key and a local server)'); W = HERE + '/www'
         class Q(http.server.SimpleHTTPRequestHandler):
             def log_message(s, *a): pass
-        http.server.ThreadingHTTPServer(('127.0.0.1', 8500), functools.partial(Q, directory=W)); srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8501), functools.partial(Q, directory=W)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8500), functools.partial(Q, directory=W)); threading.Thread(target=srv.serve_forever, daemon=True).start()
     say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 
 def use(app):
