@@ -1,0 +1,111 @@
+"""check.py <folder for the results>: installs, uses, updates and removes the app on a real Windows machine, and writes down what happened"""
+import ctypes, functools, glob, hashlib, http.server, json, os, re, shutil, subprocess, sys, threading, time, traceback, winreg
+from ctypes import wintypes
+import pyautogui
+from playwright.sync_api import sync_playwright
+OUT = os.path.abspath(sys.argv[1]); HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True); n = 0; bad = []; pyautogui.FAILSAFE = False
+U = ctypes.WinDLL('user32', use_last_error=True); LOCAL = os.environ['LOCALAPPDATA']; APP = LOCAL + r'\Programs\My Market Live'; DATA = LOCAL + r'\My Market Live'; EXE = APP + r'\MyMarketLive.exe'
+UN = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8D2B6C0E-3F57-4E4C-9C1B-5A7E21F0D9B4}_is1'; RUN = r'Software\Microsoft\Windows\CurrentVersion\Run'
+def say(t): print(t, flush=True); open(OUT + '/log.txt', 'a', encoding='utf8').write(str(t) + '\n')
+def ok(t, c, x=''):
+    global n; n += 1; say(('  ok   ' if c else '  FAIL ') + t + ('' if c else f'   [{str(x)[:400]}]'))
+    if not c: bad.append(t)
+def part(t): say(f'\n== {t}  ({time.strftime("%H:%M:%S")})')
+def shot(name): 
+    try: pyautogui.screenshot(OUT + f'/{name}.png')
+    except Exception as e: say(f'no picture {name}: {e}')
+def reg(path, name=None):
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k: return winreg.QueryValueEx(k, name)[0] if name else [winreg.EnumValue(k, i)[:2] for i in range(winreg.QueryInfoKey(k)[1])]
+    except OSError: return None
+def windows():
+    l = []
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def f(h, _):
+        if U.IsWindowVisible(h):
+            t = ctypes.create_unicode_buffer(300); c = ctypes.create_unicode_buffer(300); U.GetWindowTextW(h, t, 300); U.GetClassNameW(h, c, 300); r = wintypes.RECT(); U.GetWindowRect(h, ctypes.byref(r)); l.append((h, t.value, c.value, (r.left, r.top, r.right, r.bottom)))
+        return True
+    U.EnumWindows(f, 0); return l
+def wait(f, seconds=30, step=.25):
+    e = time.time() + seconds
+    while time.time() < e:
+        try: r = f()
+        except Exception: r = None
+        if r: return r
+        time.sleep(step)
+    return None
+def win(title='', cls=''): return next((w for w in windows() if (not title or title in w[1]) and (not cls or cls in w[2])), None)
+def front(w): U.ShowWindow(w[0], 5); pyautogui.press('alt'); U.SetForegroundWindow(w[0]); time.sleep(.4)
+def running(): return 'MyMarketLive' in subprocess.run(['tasklist', '/fo', 'csv'], capture_output=True, text=True).stdout
+def ps(c): return subprocess.run(['powershell', '-NoProfile', '-Command', c], capture_output=True, text=True).stdout.strip()
+def resolution(w, h):
+    class M(ctypes.Structure): _fields_ = [('name', wintypes.WCHAR * 32), ('spec', wintypes.WORD), ('drv', wintypes.WORD), ('size', wintypes.WORD), ('extra', wintypes.WORD), ('fields', wintypes.DWORD), ('u', ctypes.c_byte * 16), ('color', ctypes.c_short), ('duplex', ctypes.c_short), ('y', ctypes.c_short), ('tt', ctypes.c_short), ('coll', ctypes.c_short), ('form', wintypes.WCHAR * 32), ('logp', wintypes.WORD), ('bits', wintypes.DWORD), ('pw', wintypes.DWORD), ('ph', wintypes.DWORD), ('flags', wintypes.DWORD), ('freq', wintypes.DWORD), ('rest', wintypes.DWORD * 8)]
+    m = M(); m.size = ctypes.sizeof(M); U.EnumDisplaySettingsW(None, -1, ctypes.byref(m)); m.pw, m.ph, m.fields = w, h, 0x180000; r = U.ChangeDisplaySettingsW(ctypes.byref(m), 0); time.sleep(1); return r, pyautogui.size()
+
+class App:
+    """the page inside the app's own window, over WebView2's debugging port"""
+    def __init__(s, pw): s.pw = pw; s.b = None; s.pg = None
+    def join(s, seconds=60):
+        s.drop(); t = time.time()
+        def go():
+            b = s.pw.chromium.connect_over_cdp('http://127.0.0.1:9222', timeout=4000); p = [p for c in b.contexts for p in c.pages if '127.0.0.1' in p.url]
+            if p and p[0].evaluate("!!document.querySelector('.rail,.nav')"): s.b, s.pg = b, p[0]; return True
+        r = wait(go, seconds, .5); s.took = time.time() - t; return bool(r)
+    def drop(s):
+        try: s.b and s.b.close()
+        except Exception: pass
+        s.b = s.pg = None
+    def cmd(s, k, a=''): r = s.pg.evaluate("([k,a])=>Native.cmd(k,a)", [k, a]); 
+    def ask(s, k, a=''): r = s.pg.evaluate("([k,a])=>Native.cmd(k,a)", [k, a]); return json.loads(r) if r else None
+def start(*a): return subprocess.Popen([*a], close_fds=True)
+def folder(p): return sorted(os.listdir(p)) if os.path.isdir(p) else None
+def killall(): subprocess.run(['taskkill', '/f', '/im', 'MyMarketLive.exe'], capture_output=True); [subprocess.run(['taskkill', '/f', '/im', os.path.basename(x)], capture_output=True) for x in glob.glob(HERE + '/files/*.exe')]; time.sleep(1.5)
+
+def main(pw):
+    app = App(pw); os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = '--remote-debugging-port=9222'
+    say(ps('(Get-CimInstance Win32_OperatingSystem).Caption')); say(f'screen {pyautogui.size()}, now {resolution(1600, 900)}')
+    prod = HERE + '/files/MyMarketLive-Setup-2.1.exe'; test = HERE + '/test/MyMarketLive-Setup-2.1.exe'
+
+    if os.path.exists(prod):
+        part('the files and their .sha256')
+        for f in sorted(glob.glob(HERE + '/files/*.sha256')):
+            h, name = open(f).read().split(); mine = ps(f"(Get-FileHash '{HERE}/files/{name}').Hash").lower() if os.path.exists(f'{HERE}/files/{name}') else '-'; ok(f'{name} fits to its .sha256', mine == h, mine)
+        part('the installer, by hand'); p = start(prod); w = wait(lambda: win('My Market Live', 'TWizardForm'), 30); ok('the installer opens', w, windows()); 
+        if w: front(w); time.sleep(1); shot('install-1'); pyautogui.press('enter'); time.sleep(1.2); shot('install-2'); t = time.time(); pyautogui.press('enter'); time.sleep(1.5); shot('install-3'); done = wait(lambda: os.path.exists(APP + r'\unins000.exe') and reg(UN, 'DisplayVersion'), 90); time.sleep(1.5); say(f'     installing took {time.time() - t - 1.5:.1f} s'); shot('install-4'); ok('installed', done == '2.1', done); pyautogui.press('enter')
+        part('the app, opened by the installer'); t = time.time(); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40), windows()); say(f'     window after {time.time() - t:.1f} s'); ok('the page inside runs', app.join(60)); say(f'     page after {time.time() - t:.1f} s')
+        if app.pg: use(app)
+        part('what Windows knows'); u = dict(reg(UN) or []); [say(f'     {k}: {u.get(k)}') for k in ('DisplayName', 'DisplayVersion', 'Publisher', 'EstimatedSize', 'InstallLocation', 'DisplayIcon', 'UninstallString', 'QuietUninstallString', 'URLInfoAbout')]; ok('in the list of installed apps', u.get('DisplayName') == 'My Market Live' and u.get('DisplayVersion') == '2.1', u); s = ps("Get-StartApps | Where-Object Name -like 'My Market*' | ForEach-Object { $_.Name + ' = ' + $_.AppID }"); ok('in the Start menu, once', s == 'My Market Live = MyMarketLive.App', s); ok('icon on the desktop', os.path.exists(os.path.expanduser(r'~\Desktop\My Market Live.lnk')) or os.path.exists(os.path.join(os.environ.get('PUBLIC', ''), 'Desktop', 'My Market Live.lnk'))); ok('does not start with Windows unless asked', reg(RUN, 'My Market Live') is None); say('     signature: ' + ps(f"(Get-AuthenticodeSignature '{prod}').Status")); say('     Defender: ' + ps("(Get-MpComputerStatus).RealTimeProtectionEnabled"))
+        if app.pg: tray(app)
+        part('the uninstaller, by hand'); app.drop(); p = start(APP + r'\unins000.exe'); w = wait(lambda: win('My Market Live Uninstall'), 20); ok('the uninstaller asks', w, windows()); time.sleep(.8); shot('remove-1')
+        if w: front(w); pyautogui.hotkey('alt', 'y'); time.sleep(2.5); shot('remove-2'); pyautogui.press('enter'); gone = wait(lambda: not os.path.exists(APP), 40); time.sleep(1); shot('remove-3'); pyautogui.press('enter'); ok('the app was closed and removed', gone and not running(), folder(APP)); ok('lists and alerts stayed', os.path.exists(DATA + r'\data\settings.txt'), folder(DATA)); say(f'     left: {folder(DATA)}'); ok('nothing left in the lists of Windows', reg(UN) is None and not ps("Get-StartApps | Where-Object Name -like 'My Market*'"))
+        killall()
+
+    if os.path.exists(test):
+        part('an update from 2.1 to 2.2 inside the app (test build with a test key and a local server)'); W = HERE + '/www'
+        class Q(http.server.SimpleHTTPRequestHandler):
+            def log_message(s, *a): pass
+        http.server.ThreadingHTTPServer(('127.0.0.1', 8500), functools.partial(Q, directory=W)); srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8501), functools.partial(Q, directory=W)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
+
+def use(app):
+    pg = app.pg; pic = lambda k: pg.screenshot(path=OUT + f'/{k}.png'); go = lambda t: pg.locator('.rail>button').filter(has_text=t).first.click(); err = []; pg.on('pageerror', lambda e: err.append(str(e)[:300])); pg.wait_for_timeout(9000); shot('app-window'); say('     ' + pg.evaluate('navigator.userAgent')); say(f'     {app.ask("phone")}')
+    q = app.ask('prices'); say(f'     market: {json.dumps(q.get("m"))[:300]}'); l = {k: v.get('p') for k, v in q['q'].items()}; ok('live prices from Yahoo', len(l) >= 8 and '^NSEI' in l, list(l)[:20]); say(f'     {len(l)} prices, such as {dict(list(l.items())[:6])}')
+    names = {'Markets': ['Overview', 'Screener', 'IPO', 'Indices', 'Events']}
+    pic('live-today'); go('Markets'); pg.wait_for_timeout(9000); pic('live-markets'); say('     tabs: ' + ', '.join(pg.locator('.mainp [role=tab]').all_inner_texts()[:14]))
+    for t in [x for x in pg.locator('.mainp [role=tablist]').first.locator('[role=tab]').all_inner_texts()][1:]:
+        try: pg.locator('.mainp [role=tab]').filter(has_text=t).first.click(); pg.wait_for_timeout(7000); pic('live-m-' + re.sub(r'\W+', '', t).lower()); say(f'     {t}: ' + ' | '.join(x.replace('\n', ' ')[:160] for x in pg.locator('.mainp .empty,.mainp .note').all_inner_texts()[:3]))
+        except Exception as e: say(f'     {t}: {str(e)[:200]}')
+    pg.keyboard.press('Control+k'); pg.wait_for_timeout(400); pg.keyboard.type('reliance'); pg.wait_for_timeout(700); pg.keyboard.press('Enter'); pg.wait_for_timeout(9000); pic('live-stock'); ok('a share opens with its price', '₹' in pg.locator('.stock .huge').inner_text())
+    for t in pg.locator('.stock [role=tablist]').last.locator('[role=tab]').all_inner_texts()[1:]:
+        try: pg.locator('.stock [role=tab]').filter(has_text=t).first.click(); pg.wait_for_timeout(6500); pic('live-s-' + re.sub(r'\W+', '', t).lower()); say(f'     {t}: ' + ' | '.join(x.replace('\n', ' ')[:160] for x in pg.locator('.stock .empty,.stock .note').all_inner_texts()[:3]))
+        except Exception as e: say(f'     {t}: {str(e)[:200]}')
+    go('News'); pg.wait_for_timeout(5000); pic('live-news'); st = app.ask('settings'); nw = app.ask('news'); say('     news sources: ' + '; '.join(f"{f['name']} {'ok ' + str(f.get('ok')) if not f.get('err') else f['err']}" for f in st['feeds'])); ok('news came in', len(nw['items']) > 20, len(nw['items']))
+    go('Settings'); pg.wait_for_timeout(1200); pg.locator('#s-updates').scroll_into_view_if_needed(); pg.locator('#s-updates').get_by_role('button', name='Look now').click(); pg.wait_for_timeout(5000); pic('live-updates'); say('     updates: ' + pg.locator('#s-updates').inner_text().replace('\n', ' | ')); ok('no script errors', not err, err[:3]); shot('app-window-2'); shutil.copy(DATA + r'\data\log.txt', OUT + '/app-log.txt')
+    app.cmd('watch', json.dumps(['INFY.NS', 'ITC.NS', 'SBIN.NS'])); app.cmd('alert.add', json.dumps({'code': 'ITC.NS', 'level': 500})); go('Today'); pg.wait_for_timeout(1500)
+
+def tray(app):
+    part('closing the window with Live watch on'); app.cmd('live', '1'); time.sleep(1.5); w = win('My Market Live', 'MyMarketLiveWindow'); app.drop(); U.PostMessageW(w[0], 0x10, 0, 0); time.sleep(2.5); ok('the window is gone, the app goes on', not win('My Market Live', 'MyMarketLiveWindow') and running()); shot('tray'); subprocess.run([EXE], timeout=20); ok('opening it again shows the same window', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 10)); ok('the page is still there', app.join(20)); app.cmd('live', '')
+
+try:
+    with sync_playwright() as pw: main(pw)
+except Exception: say(traceback.format_exc()); shot('broken'); say(windows()); [say(open(f, encoding='utf8', errors='replace').read()[-3000:]) for f in glob.glob(DATA + r'\data\log.txt')]
