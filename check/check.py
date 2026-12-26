@@ -121,7 +121,12 @@ def main(pw):
         part('removing it without questions, with the data'); app.drop(); subprocess.run([APP + r'\unins000.exe', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/DELETEDATA=1'], timeout=60); ok('nothing is left', wait(lambda: not os.path.exists(APP) and not os.path.exists(DATA), 40) and reg(UN) is None and not running(), (folder(APP), folder(DATA)))
         one = HERE + '/files/MyMarketLive-2.1.exe'
         if os.path.exists(one):
-            part('the .exe that runs without installing'); t = time.time(); start(one); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     window after {time.time() - t:.1f} s'); time.sleep(6); shot('portable'); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes when it is asked to', wait(lambda: not running(), 15)); copylog('portable')
+            part('the .exe that runs without installing'); t = time.time(); start(one); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     window after {time.time() - t:.1f} s'); [(shot(f'first-{i}'), time.sleep(.05)) for i in range(6)]; time.sleep(6); shot('portable'); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes when it is asked to', wait(lambda: not running(), 15)); copylog('portable')
+        two = HERE + '/test/MyMarketLive-2.1.exe'
+        if os.path.exists(two):
+            part('it updates itself from 2.1 to 2.2 (test build)'); D2 = os.path.expanduser(r'~\Downloads\mml'); os.makedirs(D2, exist_ok=True); shutil.copy(two, D2); start(D2 + r'\MyMarketLive-2.1.exe'); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); time.sleep(27)
+            g = gold(0, 110); ok('it shows by itself that there is a new version', g); g and click(*g); time.sleep(1.5); g = gold(380); say(f'     clicks at {g}'); t = time.time(); g and click(*g)
+            ok('the new .exe lies in the same folder', wait(lambda: 'MyMarketLive-2.2.exe' in (folder(D2) or []), 60), folder(D2)); ok('the old .exe is gone', wait(lambda: folder(D2) == ['MyMarketLive-2.2.exe'], 40), folder(D2)); ok('the app is back by itself', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     back after {time.time() - t:.1f} s'); time.sleep(7); shot('portable-2'); copylog('portable-2'); v = open(OUT + '/log-portable-2.txt', encoding='utf8').readline().strip(); ok('it is version 2.2', v.startswith('My Market Live 2.2'), v); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes', wait(lambda: not running(), 15))
     say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 
 def copylog(k):
