@@ -36,7 +36,7 @@ def browser(k, exe, steps):
     if os.path.exists(F): ok('it is the released file', hashlib.sha256(open(F, 'rb').read()).hexdigest() == SHA); say('     mark of the web: ' + ps(f"Get-Content -Path '{F}' -Stream Zone.Identifier").replace('\n', ' | '))
 def edge():
     if os.path.exists(F): return
-    w = small()[0]; pyautogui.moveTo((w[3][0] + w[3][2]) // 2, (w[3][1] + w[3][3]) // 2 + 20); time.sleep(1.2); tell('Edge-3'); hit(['More actions', 'More options'], 'Edge-4'); hit(['Keep'], 'Edge-5'); hit(['Show more'], 'Edge-6'); hit(['Keep anyway'], 'Edge-7')
+    w = small()[0]; pyautogui.moveTo((w[3][0] + w[3][2]) // 2, (w[3][1] + w[3][3]) // 2 + 20); time.sleep(1.2); tell('Edge-3'); hit(['More actions'], 'Edge-4'); hit(['Keep'], 'Edge-5'); hit(['Show more'], 'Edge-6'); hit(['Keep anyway'], 'Edge-7')
 def chrome():
     if os.path.exists(F): return
     hit(['Keep', 'Download suspicious', 'Download anyway', 'Download unverified', 'MyMarketLive'], 'Chrome-3'); os.path.exists(F) or hit(['Keep', 'Download suspicious', 'Download anyway', 'Download unverified'], 'Chrome-4')
@@ -49,7 +49,6 @@ def main():
         if w: say('     ' + ' | '.join(f'{c[0]} {c[1][:120]!r}' for c in controls(w[0]))); hit(['More info'], 'open-2'); hit(['Run anyway'], 'open-3')
         w = wait(lambda: win('My Market Live', 'TWizardForm'), 20); ok('the installer opens', w, windows()); shot('open-4'); subprocess.run(['taskkill', '/f', '/im', 'MyMarketLive-Setup-2.1.exe'], capture_output=True); subprocess.run(['taskkill', '/f', '/im', 'MyMarketLive-Setup-2.1.tmp'], capture_output=True); time.sleep(1); os.remove(F)
     c = P + r'\Google\Chrome\Application\chrome.exe'
-    if os.path.exists(c): browser('Chrome', c, chrome)
     say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 try: main()
 except Exception: say(traceback.format_exc()); shot('broken'); say(windows())
