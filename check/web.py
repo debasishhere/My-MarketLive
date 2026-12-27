@@ -34,9 +34,16 @@ def browser(k, exe, steps):
     part(f'the website in {k}'); say(f'     {exe} ' + ps(f"(Get-Item '{exe}').VersionInfo.ProductVersion")); start(exe, '--no-first-run', '--no-default-browser-check', '--start-maximized', 'https://debasishhere.github.io/My-MarketLive/'); ok('the page opens', wait(lambda: win('My Market Live', 'Chrome_WidgetWin'), 40), windows()); time.sleep(6); shot(k + '-1'); g = gold(); g and pyautogui.click(*g); time.sleep(9); tell(k + '-2')
     steps(); ok('the installer is loaded', wait(lambda: os.path.exists(F), 15), folder(DL)); shot(k + '-9')
     if os.path.exists(F): ok('it is the released file', hashlib.sha256(open(F, 'rb').read()).hexdigest() == SHA); say('     mark of the web: ' + ps(f"Get-Content -Path '{F}' -Stream Zone.Identifier").replace('\n', ' | '))
+def page(): return next(w for w in windows() if 'My Market Live' in w[1] and 'WidgetWin' in w[2])
 def edge():
-    if os.path.exists(F): return
-    w = small()[0]; pyautogui.moveTo((w[3][0] + w[3][2]) // 2, (w[3][1] + w[3][3]) // 2 + 20); time.sleep(1.2); tell('Edge-3'); hit(['More actions'], 'Edge-4'); hit(['Keep'], 'Edge-5'); hit(['Open menu', 'Show more'], 'Edge-6'); hit(['Keep anyway'], 'Edge-7')
+    e = page(); link = None
+    def find():
+        c = auto.ControlFromHandle(e[0]).HyperlinkControl(Name='How to keep it', searchDepth=30); return c if c.Exists(3, .5) else None
+    link = find(); ok('the hint is there', link)
+    if link: r = link.BoundingRectangle; pyautogui.click((r.left + r.right) // 2, (r.top + r.bottom) // 2); time.sleep(2.5)
+    shot('Edge-3'); say(f"     small windows after the click on the hint: {[w[3] for w in windows() if 'WidgetWin' in w[2]]}")
+    pyautogui.hotkey('ctrl', 'j'); time.sleep(2.5); tell('Edge-3b'); w = small()[0]; say(f'     after Ctrl+J: {w[1]!r} {w[3]}')
+    pyautogui.moveTo((w[3][0] + w[3][2]) // 2, (w[3][1] + w[3][3]) // 2 + 20); time.sleep(1.2); hit(['More actions'], 'Edge-4'); hit(['Keep'], 'Edge-5'); hit(['Open menu', 'Show more'], 'Edge-6'); hit(['Keep anyway'], 'Edge-7')
 def chrome():
     if os.path.exists(F): return
     hit(['Keep', 'Download suspicious', 'Download anyway', 'Download unverified', 'MyMarketLive'], 'Chrome-3'); os.path.exists(F) or hit(['Keep', 'Download suspicious', 'Download anyway', 'Download unverified'], 'Chrome-4')
