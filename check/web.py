@@ -36,7 +36,7 @@ def browser(k, exe, steps):
     if os.path.exists(F): ok('it is the released file', hashlib.sha256(open(F, 'rb').read()).hexdigest() == SHA); say('     mark of the web: ' + ps(f"Get-Content -Path '{F}' -Stream Zone.Identifier").replace('\n', ' | '))
 def edge():
     if os.path.exists(F): return
-    w = small()[0]; pyautogui.moveTo((w[3][0] + w[3][2]) // 2, (w[3][1] + w[3][3]) // 2 + 20); time.sleep(1.2); tell('Edge-3'); hit(['More actions'], 'Edge-4'); hit(['Keep'], 'Edge-5'); hit(['Show more'], 'Edge-6'); hit(['Keep anyway'], 'Edge-7')
+    w = small()[0]; pyautogui.moveTo((w[3][0] + w[3][2]) // 2, (w[3][1] + w[3][3]) // 2 + 20); time.sleep(1.2); tell('Edge-3'); hit(['More actions'], 'Edge-4'); hit(['Keep'], 'Edge-5'); hit(['Open menu', 'Show more'], 'Edge-6'); hit(['Keep anyway'], 'Edge-7')
 def chrome():
     if os.path.exists(F): return
     hit(['Keep', 'Download suspicious', 'Download anyway', 'Download unverified', 'MyMarketLive'], 'Chrome-3'); os.path.exists(F) or hit(['Keep', 'Download suspicious', 'Download anyway', 'Download unverified'], 'Chrome-4')
