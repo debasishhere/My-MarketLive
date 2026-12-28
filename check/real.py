@@ -4,9 +4,10 @@ S = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check.py'), e
 exec(compile(S[:S.index('\ndef main(pw):')], 'check.py', 'exec')); exec(compile(S[S.index('\ndef copylog(k):'):S.index('\ndef by_hand():')], 'check.py', 'exec'))
 def main(pw):
     app = App(pw)
-    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments') as k: winreg.SetValueEx(k, 'MyMarketLive*.exe', 0, winreg.REG_SZ, '--remote-debugging-port=9222')
     os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = '--remote-debugging-port=9222'; say(f'screen {resolution(1600, 900)}')
-    exe = sorted(glob.glob(HERE + '/real/*.exe'))[-1]; part('start ' + os.path.basename(exe)); t = time.time(); start(exe); ok('its page is there', app.join(60)); pg = app.pg; say(f'     after {time.time() - t:.1f} s')
+    exe = sorted(glob.glob(HERE + '/real/*.exe'))[-1]
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments') as k: [winreg.SetValueEx(k, n, 0, winreg.REG_SZ, '--remote-debugging-port=9222') for n in (os.path.basename(exe), '*')]
+    part('start ' + os.path.basename(exe)); t = time.time(); start(exe); ok('its page is there', app.join(60)); pg = app.pg; say(f'     after {time.time() - t:.1f} s')
     look = "()=>({line:!!document.querySelector('.dayline canvas')&&!document.querySelector('.dayline.wait'),px:[...document.querySelectorAll('.tks .px')].map(e=>e.textContent).slice(0,7)})"
     last = None
     while time.time() - t < 45:
