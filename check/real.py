@@ -1,7 +1,8 @@
 """real.py <folder for the results>: the app itself with the real services: do its charts, prices and funds come, how fast, and do they make sense?"""
 import os
 S = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check.py'), encoding='utf8').read()
-exec(compile(S[:S.index('\nimport urllib.request, urllib.parse
+exec(compile(S[:S.index('\ndef main(pw):')], 'check.py', 'exec')); exec(compile(S[S.index('\ndef copylog(k):'):S.index('\ndef by_hand():')], 'check.py', 'exec'))
+import urllib.request, urllib.parse
 class Engine:
     """the app's own engine, started once more with a folder of its own, so that this script can ask it what the page asks"""
     def __init__(s, base):
