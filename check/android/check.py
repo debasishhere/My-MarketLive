@@ -81,7 +81,11 @@ def fresh(apk, permission=True, opt=None, offers=NEW, change=False):
     if 'Success' not in r.stdout: say('     install: ' + (r.stdout + r.stderr)[-300:])
     if API >= 33: sh(f'pm grant {ID} android.permission.POST_NOTIFICATIONS')
     adb('reverse', 'tcp:8500', 'tcp:8500'); allow(permission); keep({**MINE, 'opt': {'heard': True, 'allowed': True, **(opt or {})}})
-def ready(seconds=40): return wait(lambda: find('Nifty 50', 'Small test page'), seconds, 1)
+def ready(seconds=40):
+    def go():
+        if find("isn't responding"): tap('Wait', exact=True) # the emulator's own launcher or keyboard
+        return find('Nifty 50', 'Small test page')
+    return wait(go, seconds, 1)
 def bg(seconds=70): # the app is left, and its job does the rest; when the phone takes its time with the job, it is started by hand
     home(); t = time.time(); r = wait(lambda: ver() == '2.5', 45, 1)
     if not r: say(f'     the job did not run in 45 s, started by hand: {job(25)}'); r = wait(lambda: ver() == '2.5', seconds, 1)
@@ -137,9 +141,16 @@ def main():
         if REAL: fresh(OLD, offers='foreign'); opens('update'); wait(lambda: find('Update now'), 40); tap('Update now'); ok('a file with another signature is refused by Android and told', wait(lambda: find('could not be installed'), 40), texts()[:500]); say('     ' + str(find('could not be installed'))[:200]); shot('wrong-2'); ok('2.4 is still there', ver() == '2.4', ver())
         crashes('wrong')
     if API >= 31 and part('off', 'switched off in Settings'):
-        fresh(OLD); opens('find'); time.sleep(6); wait(lambda: find('Find'), 20); sh('input text updates'); time.sleep(3); say(f'     {texts()[-300:]}'); shot('off-0'); sh('input keyevent 66'); time.sleep(3)
-        if not find('Install them automatically'): sh('input keyevent 4'); time.sleep(1); sh('input tap 540 415'); time.sleep(3) # the first result
+        fresh(OLD); opens('find'); time.sleep(6); wait(lambda: find('Find'), 20); sh('input text updates'); row = wait(lambda: next((x for x in screen() if re.fullmatch('Updates( Page)?', x[0].strip()) and x[2] > 250), None), 30, 1); shot('off-0'); row and sh(f'input tap {row[1]} {row[2]}'); wait(lambda: find('Install them automatically'), 20); time.sleep(2)
         shot('off-1'); t = find('Install them automatically'); s = [x for x in screen() if x[3] and t and abs(x[2] - t[2]) < 90]; ok('the switch is there', s, texts()[:500]); s and sh(f'input tap {s[0][1]} {s[0][2]}'); time.sleep(1.5); shot('off-2'); ok('and is kept', kept().get('opt', {}).get('auto') is False, kept().get('opt')); home(); time.sleep(7); say('     ' + job(25)); m = wait(lambda: told('Version 2.5 is ready'), 25); ok('then it only says that a version is there', m and ver() == '2.4' and Hub.loads == 0, (notes(), ver(), Hub.loads)); crashes('off')
+    # only when named, after a release: files with the real key, and the real GitHub
+    if 'from-before' in ONLY and part('from-before', 'the released version before, then this one over it, as from a browser'):
+        fresh('before'); was = ver(); opens(); ready(60); time.sleep(5); sh('cmd appops set ' + ID + ' REQUEST_INSTALL_PACKAGES default'); r = adb('install', '-r', '-i', 'com.google.android.packageinstaller', f'{HERE}/released.apk'); ok('it installs over it', 'Success' in r.stdout, r.stdout + r.stderr); say(f'     {was} -> {ver()}'); d = kept(); d['opt']['allowed'] = False; keep(d); opens(); ok('the page is there', ready(60), texts()[:400]); time.sleep(4); shot('from-before-1'); ok('it asks once whether it may install its own updates', find('New versions can install themselves'), texts()[:500]); d = kept(); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d) and len(d.get('alerts', [])) == 1, d); crashes('from-before')
+    if 'real' in ONLY and part('real', 'the real release on GitHub, by itself'):
+        want = hashlib.sha256(open(f'{HERE}/released.apk', 'rb').read()).hexdigest(); mine = lambda: sh(f'sha256sum $(pm path {ID} | cut -d: -f2)').split(' ')[0]; fresh('lower'); was = ver(); opens(); ready(60); ok('it finds the new version', wait(lambda: find('a new version is ready'), 40), texts()[:400]); shot('real-1'); home(); t = time.time(); time.sleep(5); r = wait(lambda: ver() != was, 150, 1)
+        if not r: say('     started by hand: ' + job(25)); r = wait(lambda: ver() != was, 60, 1)
+        ok(f'it installed itself: {was} -> {ver()}', r, ver()); say(f'     {time.time() - t:.0f} s after leaving the app'); ok('it is the released file, byte for byte', mine() == want, (mine(), want)); time.sleep(5); ok('a quiet message says it', told('is now version'), notes()); opens(); ready(60); time.sleep(4); shot('real-2'); crashes('real')
+        fresh('lower'); opens('update'); wait(lambda: find('Update now'), 60); shot('real-3'); tap('Update now'); ok('and with a click', wait(lambda: ver() != was, 90), ver()); ok('the same file', mine() == want, (mine(), want)); crashes('real-click')
     say(f'\nAndroid API {API}: {n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 
 def asks_android(k): # Android's own question: Update, or Install on old versions
