@@ -95,7 +95,7 @@ def main(pw):
             for f in glob.glob(HERE + '/files/*.exe'): r = subprocess.run([D, '-Scan', '-ScanType', '3', '-File', os.path.abspath(f), '-DisableRemediation'], capture_output=True, text=True); say(f'     {os.path.basename(f)}: code {r.returncode}: ' + ' '.join(r.stdout.split())[-220:])
         part('the installer, by hand'); p = start(prod); w = wait(lambda: win('My Market Live', 'TWizardForm'), 30); ok('the installer opens', w, windows()); 
         if w: time.sleep(1); shot('install-1'); press('My Market Live', 'Next', 'TWizardForm'); time.sleep(1.2); shot('install-2'); t = time.time(); press('My Market Live', 'Install', 'TWizardForm'); time.sleep(1); shot('install-3'); done = wait(lambda: os.path.exists(APP + r'\unins000.exe') and reg(UN, 'DisplayVersion'), 90); time.sleep(1.5); say(f'     installing took {time.time() - t - 1.5:.1f} s, buttons {buttons(w[0])}'); shot('install-4'); ok('installed', done == '2.3', done); press('My Market Live', 'Finish', 'TWizardForm')
-        part('the app, opened by the installer'); t = time.time(); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40), windows()); say(f'     window after {time.time() - t:.1f} s'); 
+        part('the app, opened by the installer'); t = time.time(); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40), windows()); say(f'     window after {time.time() - t:.1f} s'); seen(t, 'start')
         use(app) if app.pg else by_hand()
         copylog('app')
         part('what Windows knows'); u = dict(reg(UN) or []); [say(f'     {k}: {u.get(k)}') for k in ('DisplayName', 'DisplayVersion', 'Publisher', 'EstimatedSize', 'InstallLocation', 'DisplayIcon', 'UninstallString', 'QuietUninstallString', 'URLInfoAbout')]; ok('in the list of installed apps', u.get('DisplayName') == 'My Market Live' and u.get('DisplayVersion') == '2.3', u); s = ps("Get-StartApps | Where-Object Name -like 'My Market*' | ForEach-Object { $_.Name + ' = ' + $_.AppID }"); ok('in the Start menu, once', s == 'My Market Live = MyMarketLive.App', s); ok('icon on the desktop', os.path.exists(os.path.expanduser(r'~\Desktop\My Market Live.lnk')) or os.path.exists(os.path.join(os.environ.get('PUBLIC', ''), 'Desktop', 'My Market Live.lnk'))); ok('does not start with Windows unless asked', reg(RUN, 'My Market Live') is None); say('     signature: ' + ps(f"(Get-AuthenticodeSignature '{prod}').Status")); say('     Defender: ' + ps("(Get-MpComputerStatus).RealTimeProtectionEnabled"))
@@ -122,6 +122,8 @@ def main(pw):
         one = HERE + '/files/MyMarketLive-2.3.exe'
         if os.path.exists(one):
             part('the .exe that runs without installing'); t = time.time(); start(one); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     window after {time.time() - t:.1f} s'); [(shot(f'first-{i}'), time.sleep(.05)) for i in range(6)]; time.sleep(6); shot('portable'); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes when it is asked to', wait(lambda: not running(), 15)); copylog('portable')
+        for exe, k in ((HERE + '/before/MyMarketLive-2.3.exe', 'before'), (one, 'now')):
+            if os.path.exists(exe): part(f'how long a start takes: {k}'); twice(exe, k)
         two = HERE + '/test/MyMarketLive-2.3.exe'
         if os.path.exists(two):
             part('it updates itself from 2.3 to 2.4 (test build)'); D2 = os.path.expanduser(r'~\Downloads\mml'); os.makedirs(D2, exist_ok=True); shutil.copy(two, D2); start(D2 + r'\MyMarketLive-2.3.exe'); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); time.sleep(27)
@@ -138,6 +140,20 @@ def gold(x0, x1=9999, y0=60): # the middle of the marigold button between these 
     w = win('My Market Live', 'MyMarketLiveWindow'); front(w); l, t, r, b = w[3]; pyautogui.moveTo((l + r) // 2, t + 12); time.sleep(.6); im = pyautogui.screenshot().convert('RGB').crop((l, t, r, b)); px = im.load(); P = [(x, y) for y in range(y0, im.height, 2) for x in range(max(6, x0), min(im.width, x1), 2) if abs(px[x, y][0] - 255) < 4 and abs(px[x, y][1] - 179) < 4 and abs(px[x, y][2] - 26) < 6]
     if len(P) < 60: return None
     ys = sorted(y for _, y in P); y = ys[len(ys) // 2]; xs = sorted(x for x, yy in P if abs(yy - y) < 20); return xs[len(xs) // 2], y
+def seen(t, name, secs=40): # pictures from the first moment on, until the page is there: the marigold pill of the page in the rail
+    k = 0; blank = None
+    while time.time() - t < secs:
+        w = win('My Market Live', 'MyMarketLiveWindow')
+        if w:
+            blank = blank or time.time() - t; at = time.time() - t; im = pyautogui.screenshot().convert('RGB'); l, T = w[3][:2]
+            if k < 9: im.save(OUT + f'/{name}-{k}.png'); k += 1
+            if sum(1 for x in im.crop((l + 14, T + 100, l + 96, T + 150)).getdata() if abs(x[0] - 255) < 4 and abs(x[1] - 179) < 4 and abs(x[2] - 26) < 6) > 150: say(f'     {name}: window after {blank:.1f} s, page after {at:.1f} s'); return at
+        time.sleep(.03)
+    say(f'     {name}: window after {blank}, no page in {secs} s')
+def twice(exe, name): # the very first start, and an ordinary one
+    shutil.rmtree(DATA, ignore_errors=True)
+    for k in ('first', 'again'):
+        t = time.time(); start(exe); ok(f'{name}, {k} start: the page comes', seen(t, f'{name}-{k}')); time.sleep(2); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); wait(lambda: not running(), 15); killall()
 def by_hand():
     say('     (no debugging port, so with the mouse)'); time.sleep(6); shot('hand-today')
     for k, y in (('funds', 205), ('portfolio', 270), ('news', 335), ('alerts', 400), ('settings', 700)): click(34, y); time.sleep(5); shot('hand-' + k)
