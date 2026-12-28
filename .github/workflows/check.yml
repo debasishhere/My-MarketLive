@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [26, 30, 34, 36]
+        api: [26, 30, 34, 36, 37]
     steps:
       - name: Get the files
         shell: bash
