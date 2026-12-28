@@ -12,7 +12,8 @@ class Engine:
             try: s.url = json.loads(line).get('url')
             except ValueError: pass
             if s.url: break
-        threading.Thread(target=lambda: [0 for _ in s.p.stdout], daemon=True).start(); s.o = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        threading.Thread(target=lambda: [0 for _ in s.p.stdout], daemon=True).start(); s.p.stdin.write('front 1\n'); s.p.stdin.flush(); # as the window says it when it is in front
+        s.o = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     def ask(s, k, a=''): r = s.o.open(urllib.request.Request(s.url + 'cmd?' + urllib.parse.quote(k), data=a.encode()), timeout=60).read().decode(); return json.loads(r) if r else None
 def main(pw):
     say(f'screen {resolution(1600, 900)}'); exe = sorted(glob.glob(HERE + '/real/*.exe'))[-1]; part('start ' + os.path.basename(exe)); t = time.time(); start(exe); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     window after {time.time() - t:.1f} s'); time.sleep(3); shot('real-0'); time.sleep(22); shot('real-1'); copylog('real')
