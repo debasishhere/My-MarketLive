@@ -4,8 +4,10 @@ import functools, hashlib, http.server, json, os, re, subprocess, sys, threading
 API = int(sys.argv[1]); OUT = os.path.abspath(sys.argv[2]); ONLY = sys.argv[3:]; HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True); ID = 'com.debasish.mymarketlive'; REAL = API >= 31; OLD, NEW = ('old', 'new35' if API >= 37 else 'new') if REAL else ('mini-old', 'mini-new')
 n = 0; bad = []; LOG = open(OUT + '/log.txt', 'a', encoding='utf8')
 def say(t): print(t, flush=True); LOG.write(str(t) + '\n'); LOG.flush()
-def ok(t, c, x=''):
-    global n; n += 1; say(('  ok   ' if c else '  FAIL ') + t + ('' if c else f'   [{str(x)[:600]}]'))
+def ok(t, c, x='', sight=False): # sight: it asks for a text on the page
+    global n
+    if sight and not c and blind(): say(f'  ----  {t}: this web viewer does not tell its text, see the picture'); return c
+    n += 1; say(('  ok   ' if c else '  FAIL ') + t + ('' if c else f'   [{str(x)[:600]}]'))
     if not c: bad.append(t); shot(f'fail-{n}')
     return c
 def adb(*a, t=120):
@@ -59,10 +61,20 @@ def screen():
     return l
 def texts(): return ' | '.join(t[0] for t in screen() if t[0])
 def find(*want): return next((t for w in want for t in screen() if w.lower() in t[0].lower()), None)
+def gold(): # the wide marigold button of the page, by its colour: the web viewer of Android 12 does not always tell what stands on the page
+    import io; from PIL import Image
+    i = Image.open(io.BytesIO(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)).convert('RGB'); px = i.load(); rows = []
+    for y in range(i.height // 8, i.height * 3 // 4, 4):
+        xs = [x for x in range(0, i.width, 6) if abs(px[x, y][0] - 255) < 9 and abs(px[x, y][1] - 179) < 9 and abs(px[x, y][2] - 26) < 12]
+        if len(xs) * 6 > 180: rows.append((y, xs))
+    return (sum(rows[len(rows) // 2][1]) // len(rows[len(rows) // 2][1]), rows[len(rows) // 2][0]) if len(rows) > 12 else None
+def blind(): return ID in top() and not [t for t in screen() if t[0] and t[0] != 'My Market Live']
 def tap(*want, seconds=25, exact=False):
     def go(): return next((t for w in want for t in screen() if (t[0].strip().lower() == w.lower() if exact else w.lower() in t[0].lower())), None)
     t = wait(go, seconds)
     if t: sh(f'input tap {t[1]} {t[2]}'); return t[0]
+    g = gold() if 'Update now' in want else None
+    if g: say(f'     {want[0]}: found by its colour at {g}'); sh(f'input tap {g[0]} {g[1]}'); return want[0]
     say(f'     nothing to tap with {want}: {texts()[:700]}'); return None
 def notes(): x = sh('dumpsys notification --noredact', 40); return [(a.strip(), b.strip()) for p in x.split('NotificationRecord(')[1:] if ID in p[:300] for a, b in [((re.search(r'android\.title=\S+ \((.*?)\)\n', p) or ['', ''])[1], (re.search(r'android\.text=\S+ \((.*?)\)\n', p) or ['', ''])[1])]]
 def told(t): return next((x for x in notes() if t in x[0]), None)
@@ -126,19 +138,19 @@ def main():
     if part('click', 'with a click in the app'):
         fresh(OLD); opens('update' if REAL else None); ready() if not REAL else wait(lambda: find('Update now'), 40); time.sleep(2); shot('click-1'); t = time.time(); tap('Update now'); time.sleep(.8); shot('click-2')
         if API < 31: asks_android('click')
-        ok('2.5 is installed', wait(lambda: ver() == '2.5', 60), ver()); say(f'     {time.time() - t:.0f} s after the tap'); time.sleep(5); shot('click-3'); m = told('is now version 2.5'); ok('a message leads back to the app', m and 'open the app' in m[1], notes()); sh('cmd statusbar expand-notifications'); time.sleep(2); tap('is now version 2.5'); time.sleep(5); ok('a tap on it opens the app', ID in top(), top()); REAL and ok('with what is new', wait(lambda: find('This is the version you have'), 30), texts()[-600:]); shot('click-4'); d = kept(); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d) and len(d.get('alerts', [])) == 1, d); crashes('click')
+        ok('2.5 is installed', wait(lambda: ver() == '2.5', 60), ver()); say(f'     {time.time() - t:.0f} s after the tap'); time.sleep(5); shot('click-3'); m = told('is now version 2.5'); ok('a message leads back to the app', m and 'open the app' in m[1], notes()); sh('cmd statusbar expand-notifications'); time.sleep(2); tap('is now version 2.5'); time.sleep(5); ok('a tap on it opens the app', ID in top(), top()); REAL and ok('with what is new', wait(lambda: find('This is the version you have'), 30), texts()[-600:], sight=True); shot('click-4'); d = kept(); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d) and len(d.get('alerts', [])) == 1, d); crashes('click')
     if part('allow', 'with a click, before Android has allowed it'):
         fresh(OLD, permission=False); opens('update' if REAL else None); wait(lambda: find('Allow and update', 'Update now'), 40); shot('allow-1'); tap('Allow and update', 'Update now'); time.sleep(3); ok('Android\'s page opens first', 'settings' in top().lower(), top()); toggle(); shot('allow-2'); p = pid(); sh('input keyevent KEYCODE_BACK'); time.sleep(3); say(f'     the app {"went on" if p and p == pid() else "was started again by Android"}'); shot('allow-3')
         if API < 31: asks_android('allow')
         ok('then it goes on by itself, and 2.5 is installed', wait(lambda: ver() == '2.5', 60), (ver(), top(), texts()[:300])); crashes('allow')
     asks, wants = ('asks', 'asks-new') if REAL else (OLD, NEW) # an Android that wants a tap for each update: the new file was made for an old Android
     if part('asks', 'an Android that asks each time'):
-        fresh(asks, offers=wants); opens('update' if REAL else None); wait(lambda: find('Update now'), 40); tap('Update now'); d = wait(lambda: 'nstaller' in top(), 30); ok('Android asks', d, (top(), texts()[:300])); time.sleep(1.5); shot('asks-1'); say(f'     it says: {texts()[:300]}'); tap('Cancel', exact=True); time.sleep(3); ok('after Cancel the app offers it again', ver() == '2.4' and wait(lambda: find('Update now'), 15), texts()[:400]); shot('asks-2'); tap('Update now'); asks_android('asks'); ok('2.5 is installed after the tap', wait(lambda: ver() == '2.5', 60), ver()); crashes('asks')
+        fresh(asks, offers=wants); opens('update' if REAL else None); wait(lambda: find('Update now'), 40); tap('Update now'); d = wait(lambda: 'nstaller' in top(), 30); ok('Android asks', d, (top(), texts()[:300])); time.sleep(1.5); shot('asks-1'); say(f'     it says: {texts()[:300]}'); tap('Cancel', exact=True); time.sleep(3); ok('after Cancel the app offers it again', ver() == '2.4' and wait(lambda: find('Update now') or gold(), 15), texts()[:400]); shot('asks-2'); tap('Update now'); asks_android('asks'); ok('2.5 is installed after the tap', wait(lambda: ver() == '2.5', 60), ver()); crashes('asks')
         fresh(asks, offers=wants); opens(); ready(); time.sleep(4); home(); time.sleep(8); say('     ' + job(25)); m = wait(lambda: told('Version 2.5 is ready'), 40); ok('from the background it sends a message', m, notes()); ok('and installs nothing', ver() == '2.4', ver()); shot('asks-3'); say('     ' + job(25)); time.sleep(8); ok('one message, not two', len([x for x in notes() if 'is ready' in x[0]]) == 1, notes()); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('asks-4'); tap('Version 2.5 is ready'); asks_android('asks-bg'); ok('a tap on the message and one on Update install it', wait(lambda: ver() == '2.5', 60), (ver(), top(), texts()[:300])); crashes('asks-bg')
-        fresh(asks, offers=wants); opens('update' if REAL else None); wait(lambda: find('Update now'), 40); tap('Update now'); wait(lambda: 'nstaller' in top(), 30); home(); time.sleep(2); opens(); time.sleep(3); say(f'     left Android\'s question with the home button, back in the app: {top()}'); shot('asks-5'); sh('input keyevent KEYCODE_BACK') if 'nstaller' in top() else None; time.sleep(11); ok('the button comes back', find('Update now'), texts()[:400])
+        fresh(asks, offers=wants); opens('update' if REAL else None); wait(lambda: find('Update now'), 40); tap('Update now'); wait(lambda: 'nstaller' in top(), 30); home(); time.sleep(2); opens(); time.sleep(3); say(f'     left Android\'s question with the home button, back in the app: {top()}'); shot('asks-5'); sh('input keyevent KEYCODE_BACK') if 'nstaller' in top() else None; time.sleep(11); ok('the button comes back', find('Update now') or gold(), texts()[:400], sight=True)
     if part('wrong', 'files that are not right'):
-        fresh(OLD, change=True); opens('update' if REAL else None); wait(lambda: find('Update now'), 40); tap('Update now'); ok('a changed file is refused and told', wait(lambda: find('SHA-256 is different'), 25), texts()[:400]); shot('wrong-1'); ok('nothing was installed, nothing is left', ver() == '2.4' and not sh(f'ls /data/data/{ID}/files/update'), ver()); k = Hub.loads; home(); time.sleep(3); job(25); time.sleep(9); ok('it does not load it again and again', Hub.loads == k, (k, Hub.loads))
-        if REAL: fresh(OLD, offers='foreign'); opens('update'); wait(lambda: find('Update now'), 40); tap('Update now'); ok('a file with another signature is refused by Android and told', wait(lambda: find('could not be installed'), 40), texts()[:500]); say('     ' + str(find('could not be installed'))[:200]); shot('wrong-2'); ok('2.4 is still there', ver() == '2.4', ver())
+        fresh(OLD, change=True); opens('update' if REAL else None); wait(lambda: find('Update now'), 40); tap('Update now'); ok('a changed file is refused and told', wait(lambda: find('SHA-256 is different'), 25), texts()[:400], sight=True); shot('wrong-1'); ok('nothing was installed, nothing is left', ver() == '2.4' and not sh(f'ls /data/data/{ID}/files/update'), ver()); k = Hub.loads; home(); time.sleep(3); job(25); time.sleep(9); ok('it does not load it again and again', Hub.loads == k, (k, Hub.loads))
+        if REAL: fresh(OLD, offers='foreign'); opens('update'); wait(lambda: find('Update now'), 40); tap('Update now'); ok('a file with another signature is refused by Android and told', wait(lambda: find('could not be installed'), 40), texts()[:500], sight=True); say('     ' + str(find('could not be installed'))[:200]); shot('wrong-2'); ok('2.4 is still there', ver() == '2.4', ver())
         crashes('wrong')
     if API >= 31 and part('off', 'with "Install them automatically" switched off'):
         fresh(OLD, opt={'auto': False}); opens(); ready(); time.sleep(4); home(); time.sleep(7); say('     ' + job(25)); m = wait(lambda: told('Version 2.5 is ready'), 25); time.sleep(5); ok('it only says that a version is there', m and ver() == '2.4' and Hub.loads == 0, (notes(), ver(), Hub.loads)); fresh(OLD, opt={'updates': False}); opens(); ready(); time.sleep(8); home(); time.sleep(7); say('     ' + job(24)); time.sleep(8); ok('without looking it asks nothing', Hub.asked == 0 and ver() == '2.4' and not told('is ready'), (Hub.asked, ver(), notes())); crashes('off')

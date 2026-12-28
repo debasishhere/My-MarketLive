@@ -53,7 +53,7 @@ def main(pw):
 
     part('a wrong file'); fresh(); b = bytearray(GOOD); b[4000000] ^= 1; open(FILE, 'wb').write(b); time.sleep(75); ok('it is not kept, and not loaded again and again', not folder(DATA + r'\update') and loads() == 1, (folder(DATA + r'\update'), asked)); shut(); wait(lambda: not running(), 15); time.sleep(6); ok('nothing is installed', installed() == OLD and not running(), installed())
 
-    part('removing it'); tidy(); ok('nothing is left', not os.path.exists(APP) and not os.path.exists(DATA) and reg(UN) is None, (folder(APP), folder(DATA)))
+    part('removing it'); open(FILE, 'wb').write(GOOD); tidy(); ok('nothing is left', not os.path.exists(APP) and not os.path.exists(DATA) and reg(UN) is None, (folder(APP), folder(DATA)))
     say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + x) for x in bad]
 
 try: main(None)
