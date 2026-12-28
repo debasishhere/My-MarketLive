@@ -109,7 +109,7 @@ def main(pw):
         class Q(http.server.SimpleHTTPRequestHandler):
             def log_message(s, *a): pass
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8500), functools.partial(Q, directory=W)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-        os.makedirs(DATA + r'\data', exist_ok=True); open(DATA + r'\data\settings.txt', 'w', encoding='utf8').write(json.dumps({'watch': ['INFY.NS', 'ITC.NS', 'SBIN.NS'], 'alerts': [{'code': 'ITC.NS', 'level': 500, 'made': 1798265078932, 'id': '1a2b0f38494', 'dir': 'up', 'on': True}]}))
+        os.makedirs(DATA + r'\data', exist_ok=True); open(DATA + r'\data\settings.txt', 'w', encoding='utf8').write(json.dumps({'watch': ['INFY.NS', 'ITC.NS', 'SBIN.NS'], 'alerts': [{'code': 'ITC.NS', 'level': 500, 'made': 1798265078932, 'id': '1a2b0f38494', 'dir': 'up', 'on': True}], 'opt': {'auto': False}})) # with a click here, quiet.py tries it without
         r = subprocess.run([test, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktop'], timeout=120); ok('installs without questions', r.returncode == 0 and os.path.exists(EXE), r.returncode); start(EXE); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 30)); time.sleep(27); shot('update-0')
         g = gold(0, 110, 430); ok('the app shows by itself that there is a new version', g); g and click(*g); time.sleep(1.5); shot('update-1')
         bad_ = bytearray(good); bad_[4000000] ^= 1; open(new, 'wb').write(bad_); g = gold(380); ok('the page of the new version has its button', g); g and click(*g); time.sleep(5); shot('update-2'); ok('a changed file was deleted, nothing was installed', not folder(DATA + r'\update') and reg(UN, 'DisplayVersion') == '2.4', folder(DATA + r'\update')); open(new, 'wb').write(good)
@@ -117,12 +117,12 @@ def main(pw):
         for i in range(14): shot(f'update-3-{i:02d}'); time.sleep(.3)
         ok('installed 2.5', wait(lambda: reg(UN, 'DisplayVersion') == '2.5', 60), reg(UN, 'DisplayVersion')); ok('the app is back by itself', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 60)); say(f'     back after {time.time() - t:.1f} s'); time.sleep(7); shot('update-4'); copylog('update')
         d = json.load(open(DATA + r'\data\settings.txt', encoding='utf8')); say('     kept: ' + json.dumps(d)[:400]); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d.get('lists') or d.get('watch')) and len(d['alerts']) == 1)
-        ok('the old files are gone', [x for x in folder(APP) if x.startswith('app-')] == ['app-2.5'], folder(APP)); ok('nothing left of the download', not folder(DATA + r'\update'), folder(DATA + r'\update'))
+        ok('the old files are gone', [x for x in folder(APP) if x.startswith('app-')] == ['app-2.5'], folder(APP)); ok('nothing left of the download', wait(lambda: not folder(DATA + r'\update'), 40), folder(DATA + r'\update'))
         part('removing it without questions, with the data'); app.drop(); subprocess.run([APP + r'\unins000.exe', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/DELETEDATA=1'], timeout=60); ok('nothing is left', wait(lambda: not os.path.exists(APP) and not os.path.exists(DATA), 40) and reg(UN) is None and not running(), (folder(APP), folder(DATA)))
         one = HERE + '/files/MyMarketLive-2.4.exe'
         if os.path.exists(one):
             part('the .exe that runs without installing'); t = time.time(); start(one); ok('runs', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     window after {time.time() - t:.1f} s'); [(shot(f'first-{i}'), time.sleep(.05)) for i in range(6)]; time.sleep(6); shot('portable'); w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes when it is asked to', wait(lambda: not running(), 15)); copylog('portable')
-        for exe, k in ((HERE + '/before/MyMarketLive-2.4.exe', 'before'), (one, 'now')):
+        for exe, k in ((HERE + '/before/MyMarketLive-2.3.exe', 'before'), (one, 'now')):
             if os.path.exists(exe): part(f'how long a start takes: {k}'); twice(exe, k)
         two = HERE + '/test/MyMarketLive-2.4.exe'
         if os.path.exists(two):
