@@ -1,20 +1,29 @@
 """real.py <folder for the results>: the app itself with the real services: do its charts, prices and funds come, how fast, and do they make sense?"""
 import os
 S = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check.py'), encoding='utf8').read()
-exec(compile(S[:S.index('\ndef main(pw):')], 'check.py', 'exec')); exec(compile(S[S.index('\ndef copylog(k):'):S.index('\ndef by_hand():')], 'check.py', 'exec'))
+exec(compile(S[:S.index('\nimport urllib.request, urllib.parse
+class Engine:
+    """the app's own engine, started once more with a folder of its own, so that this script can ask it what the page asks"""
+    def __init__(s, base):
+        d = os.path.dirname(sorted(glob.glob(base + '/**/engine.jar', recursive=True))[-1]); data = OUT + '/../real-data'; os.makedirs(data, exist_ok=True)
+        s.p = subprocess.Popen([d + r'\runtime\bin\java.exe', '-Xmx320m', '-Xss512k', '-XX:+UseSerialGC', '-Dfile.encoding=UTF-8', '-cp', d + r'\engine.jar', 'Host', d, os.path.abspath(data), '2.3', 'portable'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(OUT + '/engine.txt', 'w'), text=True, encoding='utf8'); s.url = None
+        for line in s.p.stdout:
+            try: s.url = json.loads(line).get('url')
+            except ValueError: pass
+            if s.url: break
+        threading.Thread(target=lambda: [0 for _ in s.p.stdout], daemon=True).start(); s.o = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    def ask(s, k, a=''): r = s.o.open(urllib.request.Request(s.url + 'cmd?' + urllib.parse.quote(k), data=a.encode()), timeout=60).read().decode(); return json.loads(r) if r else None
 def main(pw):
-    app = App(pw)
-    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = '--remote-debugging-port=9222'; say(f'screen {resolution(1600, 900)}')
-    exe = sorted(glob.glob(HERE + '/real/*.exe'))[-1]
-    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments') as k: [winreg.SetValueEx(k, n, 0, winreg.REG_SZ, '--remote-debugging-port=9222') for n in (os.path.basename(exe), '*')]
-    part('start ' + os.path.basename(exe)); t = time.time(); start(exe); ok('its page is there', app.join(60)); pg = app.pg; say(f'     after {time.time() - t:.1f} s')
-    look = "()=>({line:!!document.querySelector('.dayline canvas')&&!document.querySelector('.dayline.wait'),px:[...document.querySelectorAll('.tks .px')].map(e=>e.textContent).slice(0,7)})"
+    say(f'screen {resolution(1600, 900)}'); exe = sorted(glob.glob(HERE + '/real/*.exe'))[-1]; part('start ' + os.path.basename(exe)); t = time.time(); start(exe); ok('its window opens', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 40)); say(f'     window after {time.time() - t:.1f} s'); time.sleep(3); shot('real-0'); time.sleep(22); shot('real-1'); copylog('real')
+    w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes', wait(lambda: not running(), 15))
+    part('its page, in a browser of its own'); app = Engine(DATA); say('     ' + str(app.url)[:40]); b = pw.chromium.launch(channel='msedge'); pg = b.new_context(viewport={'width': 1440, 'height': 900}).new_page(); t = time.time(); pg.goto(app.url); pic = lambda k: pg.screenshot(path=OUT + f'/{k}.png')
+    look = "()=>({line:!!document.querySelector('.dayline canvas')&&!document.querySelector('.dayline.wait'),px:[...document.querySelectorAll('.tks .px')].map(e=>e.textContent).slice(0,7),rows:document.querySelectorAll('.lpane .row').length})"
     last = None
-    while time.time() - t < 45:
+    while time.time() - t < 40:
         r = pg.evaluate(look)
         if r != last: say(f'     {time.time() - t:5.1f} s  {r}'); last = r
         time.sleep(.25)
-    shot('real-1'); m = app.ask('prices'); say('     market: ' + json.dumps({k: m.get(k) for k in ('m', 'err', 'ok', 'again')})[:500])
+    pic('page-1'); m = app.ask('prices'); say('     market: ' + json.dumps({k: m.get(k) for k in ('m', 'err', 'ok', 'again')})[:500])
     def until(name, arg='', key=None, secs=40):
         t = time.time(); r = None
         while time.time() - t < secs:
@@ -36,10 +45,10 @@ def main(pw):
                 g = sorted(((x[5] / v[str(x[0])][i]) ** (365 / (T - p['d'][i])) * 100 - 100, x[1], cat[x[3]][1]) for x in f if str(x[0]) in v and v[str(x[0])][i] > 0); say(f'     {y} y: best {[(round(a, 1), b, k) for a, b, k in g[-6:]]}'); say(f'          worst {[(round(a, 1), b, k) for a, b, k in g[:4]]}, middle {g[len(g) // 2][0]:.1f}')
         for x in [next(x for x in f if 'parag parikh flexi' in x[1].lower()), next(x for x in f if 'uti nifty 50 index' in x[1].lower())]:
             h, s = until('mf.hist', str(x[0]), 'n'); n = len((h or {}).get('n') or []); ok(f'history of {x[1]}: {n} values in {s:.1f} s', n > 500, json.dumps(h)[:200]); i, s = until('mf.info', x[4], None); say(f'     its facts in {s:.1f} s: {json.dumps(i, ensure_ascii=False)[:600]}'); ok('its facts came', i and i.get('ter'), i)
-    part('what the person sees'); pg.evaluate("()=>document.querySelectorAll('.rail>button')[1].click()"); time.sleep(4); shot('real-funds'); pg.evaluate("()=>{const b=document.querySelector('.fcard');b&&b.click()}"); time.sleep(5); shot('real-fund'); pg.evaluate("()=>App.open('RELIANCE.NS')"); time.sleep(5); shot('real-share'); pg.evaluate("()=>document.querySelectorAll('.rail>button')[0].click()"); time.sleep(3); shot('real-2'); copylog('real')
-    w = win('My Market Live', 'MyMarketLiveWindow'); w and U.PostMessageW(w[0], 0x8003, 0, 0); ok('closes', wait(lambda: not running(), 15)); say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
+    part('what the person sees'); pg.locator('.rail>button').nth(1).click(); pg.wait_for_timeout(4000); pic('page-funds'); pg.locator('.fcard').first.click(); pg.wait_for_timeout(5000); pic('page-fund'); pg.evaluate("()=>App.open('RELIANCE.NS')"); pg.wait_for_timeout(5000); pic('page-share'); pg.locator('.rail>button').nth(1).click(); pg.get_by_role('tab', name='All funds').click(); pg.wait_for_timeout(1500); pic('page-all'); pg.locator('.rail>button').first.click(); pg.wait_for_timeout(3000); pic('page-2'); app.p.kill(); b.close()
+    say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 if __name__ == '__main__':
     with sync_playwright() as pw:
         try: main(pw)
         except Exception: say(traceback.format_exc()); shot('error')
-        finally: killall()
+        finally: killall(); subprocess.run(['taskkill', '/f', '/im', 'java.exe'], capture_output=True)
