@@ -137,7 +137,8 @@ def main():
         if REAL: fresh(OLD, offers='foreign'); opens('update'); wait(lambda: find('Update now'), 40); tap('Update now'); ok('a file with another signature is refused by Android and told', wait(lambda: find('could not be installed'), 40), texts()[:500]); say('     ' + str(find('could not be installed'))[:200]); shot('wrong-2'); ok('2.4 is still there', ver() == '2.4', ver())
         crashes('wrong')
     if API >= 31 and part('off', 'switched off in Settings'):
-        fresh(OLD); opens('find'); time.sleep(6); wait(lambda: find('Find'), 20); sh('input text updates'); time.sleep(3); say(f'     {texts()[-300:]}'); shot('off-0'); tap('New versions', 'Updates'); time.sleep(3)
+        fresh(OLD); opens('find'); time.sleep(6); wait(lambda: find('Find'), 20); sh('input text updates'); time.sleep(3); say(f'     {texts()[-300:]}'); shot('off-0'); sh('input keyevent 66'); time.sleep(3)
+        if not find('Install them automatically'): sh('input keyevent 4'); time.sleep(1); sh('input tap 540 415'); time.sleep(3) # the first result
         shot('off-1'); t = find('Install them automatically'); s = [x for x in screen() if x[3] and t and abs(x[2] - t[2]) < 90]; ok('the switch is there', s, texts()[:500]); s and sh(f'input tap {s[0][1]} {s[0][2]}'); time.sleep(1.5); shot('off-2'); ok('and is kept', kept().get('opt', {}).get('auto') is False, kept().get('opt')); home(); time.sleep(7); say('     ' + job(25)); m = wait(lambda: told('Version 2.5 is ready'), 25); ok('then it only says that a version is there', m and ver() == '2.4' and Hub.loads == 0, (notes(), ver(), Hub.loads)); crashes('off')
     say(f'\nAndroid API {API}: {n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 
