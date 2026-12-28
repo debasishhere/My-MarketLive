@@ -106,6 +106,10 @@ def main():
     if part('start', 'the first start'):
         fresh(OLD, permission=False); t = time.time(); opens(); ok('the page is there', ready(60), texts()[:500]); say(f'     after {time.time() - t:.0f} s: {texts()[:300]}'); time.sleep(6); shot('start'); ok('it asked for a new version by itself', not REAL or Hub.asked >= 1, Hub.asked); ok('and loaded nothing without permission to install', Hub.loads == 0, Hub.loads); crashes('start')
         if REAL: timeline('second'); timeline('third')
+    if REAL and part('timing', 'where the time goes at a start'):
+        fresh('timed')
+        for k in ('first', 'again'):
+            sh(f'am force-stop {ID}'); home(); time.sleep(2); sh('logcat -c'); opens(); time.sleep(16); l = sh('logcat -d -v time', 40).splitlines(); say(f'     {k}:'); [say('       ' + re.sub(r'^\S+ (\S+) .*?(START u0|Start proc|Displayed|"TT)', r'\1 \2', x)[:200]) for x in l if ID in x and re.search('START u0|Start proc|Displayed', x) or '"TT' in x]
     if REAL and part('note', 'the note about the permission, and Android\'s page for it'):
         fresh(OLD, permission=False, opt={'allowed': False}); Hub.version = '2.4'; opens(); ready(); time.sleep(5); ok('the first page asks', find('New versions can install themselves'), texts()[:500]); shot('note-1'); tap('Allow', exact=True); time.sleep(2.5); shot('note-2'); ok('Android\'s page opens', 'settings' in top().lower(), top()); ok('the switch is there', toggle(), texts()[:400]); shot('note-3'); sh('input keyevent KEYCODE_BACK'); time.sleep(4); ok('back in the app', ID in top(), top()); ok('Android has allowed it', 'allow' in sh(f'appops get {ID} REQUEST_INSTALL_PACKAGES'), sh(f'appops get {ID} REQUEST_INSTALL_PACKAGES')); ready(); time.sleep(2); ok('the note is gone', not find('New versions can install themselves'), texts()[:300]); shot('note-4'); crashes('note'); Hub.version = '2.5'
     if API >= 31 and part('silent', 'by itself, after the app was left'):
@@ -133,11 +137,7 @@ def main():
         if REAL: fresh(OLD, offers='foreign'); opens('update'); wait(lambda: find('Update now'), 40); tap('Update now'); ok('a file with another signature is refused by Android and told', wait(lambda: find('could not be installed'), 40), texts()[:500]); say('     ' + str(find('could not be installed'))[:200]); shot('wrong-2'); ok('2.4 is still there', ver() == '2.4', ver())
         crashes('wrong')
     if API >= 31 and part('off', 'switched off in Settings'):
-        fresh(OLD); opens(); ready(); tap('Tools and settings'); time.sleep(1.5); tap('Look, news sources'); time.sleep(2)
-        for _ in range(14):
-            t = find('Install them automatically')
-            if t and t[2] < 2000: break
-            sh('input swipe 500 1700 500 700 250'); time.sleep(.7)
+        fresh(OLD); opens('find'); time.sleep(6); wait(lambda: find('Find'), 20); sh('input text updates'); time.sleep(3); say(f'     {texts()[-300:]}'); shot('off-0'); tap('New versions', 'Updates'); time.sleep(3)
         shot('off-1'); t = find('Install them automatically'); s = [x for x in screen() if x[3] and t and abs(x[2] - t[2]) < 90]; ok('the switch is there', s, texts()[:500]); s and sh(f'input tap {s[0][1]} {s[0][2]}'); time.sleep(1.5); shot('off-2'); ok('and is kept', kept().get('opt', {}).get('auto') is False, kept().get('opt')); home(); time.sleep(7); say('     ' + job(25)); m = wait(lambda: told('Version 2.5 is ready'), 25); ok('then it only says that a version is there', m and ver() == '2.4' and Hub.loads == 0, (notes(), ver(), Hub.loads)); crashes('off')
     say(f'\nAndroid API {API}: {n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 
