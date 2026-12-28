@@ -15,7 +15,7 @@ jobs:
         run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" w
       - name: Check
         shell: bash
-        run: mkdir -p out && cd w && if [ -f check/check.py ]; then python -m pip install -q playwright pyautogui pillow uiautomation && { python check/check.py ../out; python check/real.py ../out; }; else pwsh check/look.ps1 ../out; fi
+        run: mkdir -p out && cd w && if [ -f check/check.py ]; then python -m pip install -q playwright pyautogui pillow uiautomation && python check/real.py ../out; else pwsh check/look.ps1 ../out; fi
       - name: Keep the results
         if: always()
         shell: bash

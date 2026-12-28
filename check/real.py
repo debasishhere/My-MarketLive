@@ -3,6 +3,7 @@ import os
 S = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check.py'), encoding='utf8').read()
 exec(compile(S[:S.index('\ndef main(pw):')], 'check.py', 'exec')); exec(compile(S[S.index('\ndef copylog(k):'):S.index('\ndef by_hand():')], 'check.py', 'exec'))
 import urllib.request, urllib.parse
+sys.stdout.reconfigure(encoding='utf8', errors='replace') # the console does not know the sign of the rupee
 class Engine:
     """the app's own engine, started once more with a folder of its own, so that this script can ask it what the page asks"""
     def __init__(s, base):
