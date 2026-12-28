@@ -51,8 +51,8 @@ def main(pw):
         for x in [next(x for x in f if 'parag parikh flexi' in x[1].lower()), next(x for x in f if 'uti nifty 50 index' in x[1].lower())]:
             h, s = until('mf.hist', str(x[0]), 'n'); many = len((h or {}).get('n') or []); ok(f'history of {x[1]}: {many} values in {s:.1f} s', many > 500, json.dumps(h)[:200]); i, s = until('mf.info', x[4], None); say(f'     its facts in {s:.1f} s: {json.dumps(i, ensure_ascii=False)[:600]}'); ok('its facts came', i and i.get('ter'), i)
     part('what the person sees'); pg.locator('.rail>button').nth(1).click(); pg.wait_for_timeout(4000); pic('page-funds'); pg.locator('.fcard').first.click(); pg.wait_for_timeout(5000); pic('page-fund'); pg.evaluate("()=>App.open('RELIANCE.NS')"); pg.wait_for_timeout(5000); pic('page-share'); pg.locator('.rail>button').nth(1).click(); pg.get_by_role('tab', name='All funds').click(); pg.wait_for_timeout(1500); pic('page-all'); rows = lambda k: [x.replace('\n', ' ') for x in pg.locator('.frw').all_inner_texts()[:k]]; say('     highest of 3 years: ' + ' | '.join(rows(8)))
-    for q in ('uti liquid', 'icici overnight', 'bank of india credit'): pg.fill('[aria-label="Find a fund"]', q); pg.wait_for_timeout(700); say(f'     {q}: ' + ' | '.join(rows(4))) # their units were changed 1 to 10
-    pg.fill('[aria-label="Find a fund"]', ''); pg.locator('.rail>button').first.click(); pg.wait_for_timeout(3000); pic('page-2'); app.p.kill(); b.close()
+    for q in ('uti liquid', 'icici overnight', 'bank of india credit'): pg.fill('input[aria-label="Find a fund"]', q); pg.wait_for_timeout(700); say(f'     {q}: ' + ' | '.join(rows(4))) # their units were changed 1 to 10
+    pg.fill('input[aria-label="Find a fund"]', ''); pg.locator('.rail>button').first.click(); pg.wait_for_timeout(3000); pic('page-2'); app.p.kill(); b.close()
     say(f'\n{n - len(bad)} of {n} passed'); [say('   failed: ' + b) for b in bad]
 if __name__ == '__main__':
     with sync_playwright() as pw:
