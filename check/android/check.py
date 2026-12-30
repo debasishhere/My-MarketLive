@@ -198,7 +198,16 @@ def main():
         fresh('released'); ev = lambda: [l[6:18] + ' ' + re.sub(r'\s+', ' ', l[40:])[:150] for l in sh('logcat -b events -d', 40).splitlines() if 'mymarketlive' in l and re.search('wm_(create|relaunch|destroy|new_intent|restart_activity|finish)', l)]; good = []
         for i, c in enumerate(('RELIANCE', 'INFY', 'TCS', 'SBIN', 'ITC', 'TATASTEEL')):
             sh(f'am force-stop {ID}'); time.sleep(2); sh('logcat -b events -c'); sh(f"am start -W -n {ID}/.MainActivity --es open '{c}.NS'"); time.sleep(14); r = bool(find('Technicals')); good.append(r); shot(f'cold-{i}-{c}'); say(f'     {c}: {"open" if r else "NOT open"} {ev()}')
-        ok('each time', all(good), good); say('     config: ' + sh('dumpsys activity | grep -m3 -i "mGlobalConfiguration\|mcc"')[:300]); crashes('cold')
+        ok('each time', all(good), good); say('     config: ' + sh('dumpsys activity | grep -m3 -i mcc')[:300]); crashes('cold')
+    # only when named: the same right after installing, eight times, with the whole log of a start that lost its share. The golden button at the lower right belongs to a share's page
+    if 'first' in ONLY and part('first', 'a share opens at the first start after installing'):
+        from PIL import Image
+        def there(n): i = Image.open(f'{OUT}/{n}.jpg').convert('RGB'); w, h = i.size; return any(r > 225 and 150 < g < 200 and b < 80 for r, g, b in (i.getpixel((int(w * .72), int(h * y / 1000))) for y in range(880, 985, 5)))
+        good = []
+        for i in range(8):
+            AT[0] = 0; fresh('released'); sh('logcat -G 8M; logcat -c; logcat -b events -c'); sh(f"am start -W -n {ID}/.MainActivity --es open 'RELIANCE.NS'"); time.sleep(13); shot(f'first-{i}'); r = there(f'first-{i}'); good.append(r); say(f'     {i}: {"open" if r else "NOT open"}, web viewer {ours()}')
+            if not r or i == 0: open(f'{OUT}/first-{i}.txt', 'w', encoding='utf8').write(sh('logcat -d -v threadtime', 60)[:900000] + '\n=== events\n' + '\n'.join(l for l in sh('logcat -b events -d', 40).splitlines() if 'mymarketlive' in l or 'webview' in l))
+        ok('each time', all(good), good); crashes('first')
     # only when named: earlier days, zoom, refresh and the way back from the menu, with real prices and real swipes, on the released file
     if 'past' in ONLY and part('past', 'the chart goes back in time, with real prices'):
         fresh('released'); sh(f"am start -W -n {ID}/.MainActivity --es open 'RELIANCE.NS'"); ok('the share opens', wait(lambda: find('Reliance'), 60), texts()[:300]); time.sleep(12); c = next((x for x in screen() if x[0].startswith('Chart of')), None); say(f'     the chart: {c}'); y = c[2] if c else 900; shot('past-0')
