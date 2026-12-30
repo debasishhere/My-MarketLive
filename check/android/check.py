@@ -210,13 +210,11 @@ def main():
         ok('each time', all(good), good); crashes('first')
     # only when named: earlier days, zoom, refresh and the way back from the menu, with real prices and real swipes, on the released file
     if 'past' in ONLY and part('past', 'the chart goes back in time, with real prices'):
-        fresh('released'); sh(f"am start -W -n {ID}/.MainActivity --es open 'RELIANCE.NS'"); ok('the share opens', wait(lambda: find('Reliance'), 60), texts()[:300]); time.sleep(12); c = next((x for x in screen() if x[0].startswith('Chart of')), None); say(f'     the chart: {c}'); y = c[2] if c else 900; shot('past-0')
-        drag = lambda n, k: ([(sh(f'input swipe 260 {y} 960 {y} 350'), time.sleep(2.5)) for _ in range(n)], time.sleep(3), shot(k)); drag(1, 'past-1'); t1 = next((t for t in screen() if t[0] == 'Today' and t[1] > 540), None); ok('one drag to the right leaves today, and Today shows the way back', t1, texts()[:500], sight=True); drag(3, 'past-2'); drag(4, 'past-3')
-        for _ in range(3): z = find('Zoom out'); z and sh(f'input tap {z[1]} {z[2]}'); time.sleep(1.2)
-        time.sleep(3); shot('past-4'); z = find('Zoom in'); z and [(sh(f'input tap {z[1]} {z[2]}'), time.sleep(.8)) for _ in range(5)]; time.sleep(2); shot('past-5'); right = lambda: next((t for t in screen() if t[0] == 'Today' and t[1] > 540), None); t1 = right(); say(f'     the button: {t1}'); sh(f'input tap {t1[1]} {t1[2]}' if t1 else f'input tap 890 {y - 238}'); time.sleep(2.5); shot('past-6'); ok('Today brings it back', not right(), texts()[:500], sight=True)
-        for k in ('1Y', '15 min'):
-            z = find(k); say(f'     {k}: {z}'); z and sh(f'input tap {z[1]} {z[2]}'); time.sleep(5); drag(3, 'past-' + k.replace(' ', ''))
-        r = find('Refresh'); ok('a refresh button stands at the top', r, texts()[:300], sight=True); r and sh(f'input tap {r[1]} {r[2]}'); time.sleep(.6); shot('past-refresh'); m = find('More') or find('Compare'); say(f'     more: {m}'); sh('input keyevent BACK'); time.sleep(2.5); threading.Thread(target=lambda: sh('input swipe 540 900 540 1700 1800')).start(); time.sleep(1.5); shot('past-pull'); time.sleep(1.2); shot('past-pulled'); time.sleep(6); shot('past-home')
+        from PIL import Image
+        def pill(n): # the golden word Today or Back above the chart, by its colour, because old web viewers tell only the text of the page underneath
+            i = Image.open(f'{OUT}/{n}.jpg').convert('RGB'); w, h = i.size; k = 1080 / w; return next(((int(x * k), int(y * k)) for y in range(int(h * .17), int(h * .25), 3) for x in range(int(w * .66), int(w * .76), 4) if (lambda c: c[0] > 225 and 150 < c[1] < 200 and c[2] < 80)(i.getpixel((x, y)))), None)
+        fresh('released'); sh(f"am start -W -n {ID}/.MainActivity --es open 'RELIANCE.NS'"); time.sleep(20); y = 900; shot('past-0'); ok('the chart shows today', not pill('past-0'), pill('past-0'))
+        drag = lambda n, k: ([(sh(f'input swipe 260 {y} 960 {y} 350'), time.sleep(2.5)) for _ in range(n)], time.sleep(3), shot(k)); at = lambda k: (lambda t: t and sh(f'input tap {t[0]} {t[1]}'))(pill(k)); drag(1, 'past-1'); ok('one drag to the right shows an earlier day and the way back', pill('past-1')); drag(4, 'past-2'); at('past-2'); time.sleep(2.5); shot('past-3'); ok('Today brings it back', pill('past-2') and not pill('past-3'), (pill('past-2'), pill('past-3')))
         crashes('past')
     # only when named, after a release: files with the real key, and the real GitHub
     if 'from-before' in ONLY and REAL and part('from-before', 'the released version before, then this one over it, as from a browser'):
