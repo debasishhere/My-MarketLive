@@ -123,6 +123,28 @@ def toggle(): # Android's page "Install unknown apps"
     if t: sh(f'input tap {t[1]} {t[2]}'); time.sleep(1.5)
     return bool(t)
 
+def ours(): # the app itself, and the web viewer that draws its page
+    l = [x.split() for x in sh('ps -A -o PID,NAME').splitlines()]; return {('app' if x[1] == ID else 'page'): x[0] for x in l if len(x) > 1 and (x[1] == ID or 'sandboxed_process' in x[1] and 'webview' in x[1])}
+def work(): return {k: sum(int(v) for v in sh(f'cat /proc/{p}/stat').rsplit(')', 1)[1].split()[11:13]) / 100 for k, p in ours().items()}
+def frames(): return int((re.search(r'Total frames rendered: (\d+)', sh(f'dumpsys gfxinfo {ID}')) or [0, 0])[1])
+def memory():
+    r = {}
+    for k, p in ours().items():
+        x = sh(f'dumpsys meminfo {p}', 60); f = lambda t: int((re.search(t + r'\s+(\d+)', x) or [0, 0])[1]) // 1024; r[k] = {'all': f('TOTAL PSS:') or f('TOTAL'), 'java': f('Java Heap:'), 'native': f('Native Heap:'), 'graphics': f('Graphics:'), 'code': f('Code:')}
+    r['together'] = sum(v['all'] for v in r.values()); return r
+def rest(k, t, secs=60): # nothing is touched: what does it do by itself?
+    a, f = work(), frames(); time.sleep(secs); z, g = work(), frames(); say(f'     {k} {t}, {secs} s at rest: processor {({n: round(z[n] - a.get(n, 0), 1) for n in z})} s, {g - f} pictures drawn')
+def weigh(apk, turn):
+    fresh(apk, opt={'every': 5}); [sh(f'settings put global {x}_scale 1') for x in ('window_animation', 'transition_animation', 'animator_duration')]; sh('logcat -c'); opens(); ready(90); time.sleep(45); v = f'{apk} {ver()} turn {turn + 1}'
+    if not turn: shot(apk)
+    say(f'     {v}, first page: memory {memory()} MB'); rest(v, 'first page'); sh(f'dumpsys gfxinfo {ID} reset'); a = work(); t = time.time()
+    for c in ('RELIANCE', 'INFY', 'TCS', 'SBIN', 'TATASTEEL', 'HDFCBANK'):
+        sh(f"am start -n {ID}/.MainActivity --es open '{c}.NS'"); time.sleep(4); sh('input swipe 540 1700 540 700 300'); time.sleep(1.5); sh('input keyevent BACK'); time.sleep(1.5)
+    for n in ('Mutual funds', 'Portfolio', 'News', 'Stocks'):
+        x = find(n); x and sh(f'input tap {x[1]} {x[2]}'); time.sleep(3)
+    z = work(); g = sh(f'dumpsys gfxinfo {ID}'); q = lambda t: (re.search(t + r'[^\d]*([\d.]+)(?: \(([\d.]+)%\))?', g) or [0, 0, 0]); say(f'     {v}, six shares and four tabs in {time.time() - t:.0f} s: processor {({n: round(z[n] - a.get(n, 0), 1) for n in z})} s, {q("Total frames rendered")[1]} pictures, {q("Janky frames")[2]}% late, half in {q("50th percentile")[1]} ms, 95% in {q("95th percentile")[1]} ms')
+    time.sleep(20); say(f'     {v}, after it: memory {memory()} MB'); sh(f"am start -n {ID}/.MainActivity --es open 'RELIANCE.NS'"); time.sleep(12); rest(v, 'on a share'); (shot(apk + '-share') if not turn else None); sh('input keyevent BACK'); home(); time.sleep(25); say(f'     {v}, in the background: memory {memory()} MB'); crashes(apk + str(turn))
+
 def main():
     say(f'Android {sh("getprop ro.build.version.release")}, API {sh("getprop ro.build.version.sdk")}, {sh("getprop ro.product.model")}, web viewer {(re.search(r"versionName=(\S+)", sh("dumpsys package com.google.android.webview")) or re.search(r"versionName=(\S+)", sh("dumpsys package com.android.webview")) or ["", "?"])[1]}, {sh("date")}')
     if part('start', 'the first start'):
@@ -166,6 +188,11 @@ def main():
         top_, low = (bars.get('statusBars') or [0, 0, 0, 0])[3], (bars.get('navigationBars') or [0, wh[1], 0, 0])[1]; a, b = next((t for t in l if t[0] in ('Stocks', 'Small test page') or 'Nifty 50' in t[0]), None), next((t for t in l if t[0] == 'News'), None); ok('the page begins below the status bar', a and a[2] > top_ > 0, (a, top_)) if bars else say('     this Android does not tell where its bars are, see the picture'); REAL and ok('and ends above the bar for going back', b and b[2] < low, (b, low), sight=True)
         one = lambda: ' '.join(x.strip() for x in sh(f'dumpsys activity services {ID}').splitlines() if 'LiveService' in x or 'oreground' in x)[:700]; on = lambda: 'LiveService' in one() and 'isForeground=true' in one(); ok('Live watch runs', on(), one()); say('     ' + (re.search(r'isForeground=true.{0,60}', one()) or ['?'])[0]); home(); time.sleep(45); ok(f'and still runs after the limit for other services{f" ({limit} ms in this test)" if limit else ""}', on() and not told('Live watch has stopped'), (one(), notes())); sh('cmd uimode night yes'); opens(); time.sleep(5); shot('watch-dark'); sh('cmd uimode night no'); time.sleep(3); shot('watch-light-again'); API >= 35 and sh('device_config delete activity_manager data_sync_fgs_timeout_duration'); crashes('watch')
         home(); time.sleep(2); say('     the phone starts again'); adb('reboot'); t = time.time(); time.sleep(12); adb('wait-for-device', t=300); up = wait(lambda: sh('getprop sys.boot_completed', 20) == '1', 300, 3); say(f'     it is up after {time.time() - t:.0f} s'); r = up and wait(lambda: 'LiveService' in one(), 120, 3); ok('Live watch is back after a restart, without opening the app', r and on(), (up, one(), notes())); say(f'     {time.time() - t:.0f} s after the restart; messages: {notes()}'); adb('root'); time.sleep(4); adb('wait-for-device'); sh('input keyevent 82'); shot('watch-again'); crashes('watch-again')
+    # only when named: how much one version works and needs against another, with the real internet
+    if 'weigh' in ONLY and part('weigh', 'processor, graphics and memory: ' + ' and '.join(f[:-4] for f in sorted(os.listdir(HERE)) if f.startswith('weigh-'))):
+        for turn in range(2):
+            for f in sorted(os.listdir(HERE)):
+                if f.startswith('weigh-') and f.endswith('.apk'): weigh(f[:-4], turn)
     # only when named, after a release: files with the real key, and the real GitHub
     if 'from-before' in ONLY and part('from-before', 'the released version before, then this one over it, as from a browser'):
         fresh('before'); was = ver(); opens(); ready(60); time.sleep(5); sh('cmd appops set ' + ID + ' REQUEST_INSTALL_PACKAGES default'); r = adb('install', '-r', '-i', 'com.google.android.packageinstaller', f'{HERE}/released.apk'); ok('it installs over it', 'Success' in r.stdout, r.stdout + r.stderr); say(f'     {was} -> {ver()}'); d = kept(); d['opt']['allowed'] = False; keep(d); opens(); ok('the page is there', ready(60), texts()[:400]); time.sleep(4); shot('from-before-1'); ok('it asks once whether it may install its own updates', find('New versions can install themselves'), texts()[:500]); d = kept(); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d) and len(d.get('alerts', [])) == 1, d); time.sleep(20); home(); time.sleep(5); q = json.loads(sh(f'cat /data/data/{ID}/files/prices.txt') or '{}').get('^BSESN') or {}; say(f"     the Sensex in the app: {q.get('p')}, before {q.get('b')}, {q.get('g')} %, " + time.strftime('%d %b %H:%M', time.gmtime(int(q.get('t', 0)) + 19800))); crashes('from-before')
