@@ -3,7 +3,7 @@ import os
 S = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check.py'), encoding='utf8').read()
 exec(compile(S[:S.index('\ndef main(pw):')], 'check.py', 'exec'))
 import uiautomation as auto
-auto.SetGlobalSearchTimeout(2); SHA = 'd6848d296c85bf5ec00646b49c09e87d8cfdf581fae862fcd3e6784f04dd2d87'; DL = os.path.expanduser('~\\Downloads'); F = DL + r'\MyMarketLive-Setup-2.5.exe'; KINDS = ('ButtonControl', 'MenuItemControl', 'TextControl', 'HyperlinkControl', 'SplitButtonControl', 'ListItemControl', 'CustomControl', 'GroupControl')
+auto.SetGlobalSearchTimeout(2); SHA = '12c5cccfdc8d49cf004481f16b5fb9f4b920c57016a1baabcde50087ce2db85a'; DL = os.path.expanduser('~\\Downloads'); F = DL + r'\MyMarketLive-Setup-2.5.exe'; KINDS = ('ButtonControl', 'MenuItemControl', 'TextControl', 'HyperlinkControl', 'SplitButtonControl', 'ListItemControl', 'CustomControl', 'GroupControl')
 def controls(h, limit=900):
     l = []; end = time.time() + 12
     def go(c, d):
