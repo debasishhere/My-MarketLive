@@ -193,12 +193,18 @@ def main():
         for turn in range(2):
             for f in sorted(os.listdir(HERE)):
                 if f.startswith('weigh-') and f.endswith('.apk'): weigh(f[:-4], turn)
+    # only when named: a tapped alert starts the app: does the share open each time?
+    if 'cold' in ONLY and part('cold', 'a share opens when the app was closed'):
+        fresh('released'); ev = lambda: [l[6:18] + ' ' + re.sub(r'\s+', ' ', l[40:])[:150] for l in sh('logcat -b events -d', 40).splitlines() if 'mymarketlive' in l and re.search('wm_(create|relaunch|destroy|new_intent|restart_activity|finish)', l)]; good = []
+        for i, c in enumerate(('RELIANCE', 'INFY', 'TCS', 'SBIN', 'ITC', 'TATASTEEL')):
+            sh(f'am force-stop {ID}'); time.sleep(2); sh('logcat -b events -c'); sh(f"am start -W -n {ID}/.MainActivity --es open '{c}.NS'"); time.sleep(14); r = bool(find('Technicals')); good.append(r); shot(f'cold-{i}-{c}'); say(f'     {c}: {"open" if r else "NOT open"} {ev()}')
+        ok('each time', all(good), good); say('     config: ' + sh('dumpsys activity | grep -m3 -i "mGlobalConfiguration\|mcc"')[:300]); crashes('cold')
     # only when named: earlier days, zoom, refresh and the way back from the menu, with real prices and real swipes, on the released file
     if 'past' in ONLY and part('past', 'the chart goes back in time, with real prices'):
         fresh('released'); sh(f"am start -W -n {ID}/.MainActivity --es open 'RELIANCE.NS'"); ok('the share opens', wait(lambda: find('Reliance'), 60), texts()[:300]); time.sleep(12); c = next((x for x in screen() if x[0].startswith('Chart of')), None); say(f'     the chart: {c}'); y = c[2] if c else 900; shot('past-0')
-        drag = lambda n, k: ([(sh(f'input swipe 260 {y} 960 {y} 350'), time.sleep(2.5)) for _ in range(n)], time.sleep(3), shot(k)); drag(1, 'past-1'); t1 = find('Today'); ok('one drag to the right leaves today, and Today shows the way back', t1, texts()[:500], sight=True); drag(3, 'past-2'); drag(4, 'past-3')
+        drag = lambda n, k: ([(sh(f'input swipe 260 {y} 960 {y} 350'), time.sleep(2.5)) for _ in range(n)], time.sleep(3), shot(k)); drag(1, 'past-1'); t1 = next((t for t in screen() if t[0] == 'Today' and t[1] > 540), None); ok('one drag to the right leaves today, and Today shows the way back', t1, texts()[:500], sight=True); drag(3, 'past-2'); drag(4, 'past-3')
         for _ in range(3): z = find('Zoom out'); z and sh(f'input tap {z[1]} {z[2]}'); time.sleep(1.2)
-        time.sleep(3); shot('past-4'); z = find('Zoom in'); z and [(sh(f'input tap {z[1]} {z[2]}'), time.sleep(.8)) for _ in range(5)]; time.sleep(2); shot('past-5'); t1 = find('Today'); t1 and sh(f'input tap {t1[1]} {t1[2]}'); time.sleep(2.5); shot('past-6'); ok('Today brings it back', not find('Today'), texts()[:500], sight=True)
+        time.sleep(3); shot('past-4'); z = find('Zoom in'); z and [(sh(f'input tap {z[1]} {z[2]}'), time.sleep(.8)) for _ in range(5)]; time.sleep(2); shot('past-5'); right = lambda: next((t for t in screen() if t[0] == 'Today' and t[1] > 540), None); t1 = right(); say(f'     the button: {t1}'); sh(f'input tap {t1[1]} {t1[2]}' if t1 else f'input tap 890 {y - 238}'); time.sleep(2.5); shot('past-6'); ok('Today brings it back', not right(), texts()[:500], sight=True)
         for k in ('1Y', '15 min'):
             z = find(k); say(f'     {k}: {z}'); z and sh(f'input tap {z[1]} {z[2]}'); time.sleep(5); drag(3, 'past-' + k.replace(' ', ''))
         r = find('Refresh'); ok('a refresh button stands at the top', r, texts()[:300], sight=True); r and sh(f'input tap {r[1]} {r[2]}'); time.sleep(.6); shot('past-refresh'); m = find('More') or find('Compare'); say(f'     more: {m}'); sh('input keyevent BACK'); time.sleep(2.5); threading.Thread(target=lambda: sh('input swipe 540 900 540 1700 1800')).start(); time.sleep(1.5); shot('past-pull'); time.sleep(1.2); shot('past-pulled'); time.sleep(6); shot('past-home')
