@@ -135,7 +135,7 @@ def memory():
 def rest(k, t, secs=60): # nothing is touched: what does it do by itself?
     a, f = work(), frames(); time.sleep(secs); z, g = work(), frames(); say(f'     {k} {t}, {secs} s at rest: processor {({n: round(z[n] - a.get(n, 0), 1) for n in z})} s, {g - f} pictures drawn')
 def weigh(apk, turn):
-    fresh(apk, opt={'every': 5}); [sh(f'settings put global {x}_scale 1') for x in ('window_animation', 'transition_animation', 'animator_duration')]; sh('logcat -c'); opens(); ready(90); time.sleep(45); v = f'{apk} {ver()} turn {turn + 1}'
+    fresh(apk, opt={'every': 5}, offers=apk); [sh(f'settings put global {x}_scale 1') for x in ('window_animation', 'transition_animation', 'animator_duration')]; sh('logcat -c'); opens(); ready(90); time.sleep(45); v = f'{apk} {ver()} turn {turn + 1}'
     if not turn: shot(apk)
     say(f'     {v}, first page: memory {memory()} MB'); rest(v, 'first page'); sh(f'dumpsys gfxinfo {ID} reset'); a = work(); t = time.time()
     for c in ('RELIANCE', 'INFY', 'TCS', 'SBIN', 'TATASTEEL', 'HDFCBANK'):
