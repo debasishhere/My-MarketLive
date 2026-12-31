@@ -59,6 +59,15 @@ def resolution(w, h):
     class M(ctypes.Structure): _fields_ = [('name', wintypes.WCHAR * 32), ('spec', wintypes.WORD), ('drv', wintypes.WORD), ('size', wintypes.WORD), ('extra', wintypes.WORD), ('fields', wintypes.DWORD), ('u', ctypes.c_byte * 16), ('color', ctypes.c_short), ('duplex', ctypes.c_short), ('y', ctypes.c_short), ('tt', ctypes.c_short), ('coll', ctypes.c_short), ('form', wintypes.WCHAR * 32), ('logp', wintypes.WORD), ('bits', wintypes.DWORD), ('pw', wintypes.DWORD), ('ph', wintypes.DWORD), ('flags', wintypes.DWORD), ('freq', wintypes.DWORD), ('rest', wintypes.DWORD * 8)]
     m = M(); m.size = ctypes.sizeof(M); U.EnumDisplaySettingsW(None, -1, ctypes.byref(m)); m.pw, m.ph, m.fields = w, h, 0x180000; r = U.ChangeDisplaySettingsW(ctypes.byref(m), 0); time.sleep(1); return r, pyautogui.size()
 
+def person(name='settings.txt'): # a file of the person, opened with the key that Windows keeps for this account
+    b = open(DATA + '\\data\\' + name, 'rb').read()
+    if b[:8] != b'MMLSAFE1': return json.loads(b.decode('utf8'))
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    class Blob(ctypes.Structure): _fields_ = [('n', wintypes.DWORD), ('p', ctypes.c_void_p)]
+    v = open(DATA + r'\data\vault.bin', 'rb').read(); t = b"My Market Live, the person's own files"; x, y = ctypes.create_string_buffer(v, len(v)), ctypes.create_string_buffer(t, len(t)); o = Blob()
+    if not ctypes.windll.crypt32.CryptUnprotectData(ctypes.byref(Blob(len(v), ctypes.addressof(x))), None, ctypes.byref(Blob(len(t), ctypes.addressof(y))), None, None, 1, ctypes.byref(o)): raise OSError('Windows does not open the key')
+    return json.loads(AESGCM(ctypes.string_at(o.p, o.n)).decrypt(b[8:20], b[20:], name.encode()).decode('utf8'))
+
 class App:
     """the page inside the app's own window, over WebView2's debugging port"""
     def __init__(s, pw): s.pw = pw; s.b = None; s.pg = None
@@ -116,7 +125,7 @@ def main(pw):
         g = gold(380); say(f'     clicks at {g}'); t = time.time(); g and click(*g)
         for i in range(14): shot(f'update-3-{i:02d}'); time.sleep(.3)
         ok('installed 2.5', wait(lambda: reg(UN, 'DisplayVersion') == '2.5', 60), reg(UN, 'DisplayVersion')); ok('the app is back by itself', wait(lambda: win('My Market Live', 'MyMarketLiveWindow'), 60)); say(f'     back after {time.time() - t:.1f} s'); time.sleep(7); shot('update-4'); copylog('update')
-        d = json.load(open(DATA + r'\data\settings.txt', encoding='utf8')); say('     kept: ' + json.dumps(d)[:400]); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d.get('lists') or d.get('watch')) and len(d['alerts']) == 1)
+        d = person(); say('     kept: ' + json.dumps(d)[:400]); ok('lists and alerts are still there', 'INFY.NS' in json.dumps(d.get('lists') or d.get('watch')) and len(d['alerts']) == 1)
         ok('the old files are gone', [x for x in folder(APP) if x.startswith('app-')] == ['app-2.5'], folder(APP)); ok('nothing left of the download', wait(lambda: not folder(DATA + r'\update'), 40), folder(DATA + r'\update'))
         part('removing it without questions, with the data'); app.drop(); subprocess.run([APP + r'\unins000.exe', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/DELETEDATA=1'], timeout=60); ok('nothing is left', wait(lambda: not os.path.exists(APP) and not os.path.exists(DATA), 40) and reg(UN) is None and not running(), (folder(APP), folder(DATA)))
         one = HERE + f'/files/MyMarketLive-{V}.exe'

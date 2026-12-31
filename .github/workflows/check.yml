@@ -15,7 +15,7 @@ jobs:
         run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" w
       - name: Check
         shell: bash
-        run: mkdir -p out && cd w && python -m pip install -q playwright pyautogui pillow uiautomation && {  mkdir -p ../out/safe; python check/safe.py ../out/safe; }
+        run: mkdir -p out && cd w && python -m pip install -q playwright pyautogui pillow uiautomation cryptography && {  mkdir -p ../out/check; python check/check.py ../out/check; mkdir -p ../out/quiet; python check/quiet.py ../out/quiet; mkdir -p ../out/safe; python check/safe.py ../out/safe; mkdir -p ../out/real; python check/real.py ../out/real; }
       - name: Keep the results
         if: always()
         shell: bash
@@ -30,14 +30,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [31,34,35,36,37]
+        api: [31,33,34,35,36,37]
     steps:
       - name: Get the files
         shell: bash
         run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" w
       - name: Check
         shell: bash
-        run: mkdir -p out && bash w/check/android/run.sh ${{ matrix.api }} "$PWD/out" hands film safe
+        run: mkdir -p out && bash w/check/android/run.sh ${{ matrix.api }} "$PWD/out" start silent live click allow asks watch busy from-before film hands safe weigh
       - name: Keep the results
         if: always()
         shell: bash
