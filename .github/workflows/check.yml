@@ -37,7 +37,7 @@ jobs:
         run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" w
       - name: Check
         shell: bash
-        run: mkdir -p out && bash w/check/android/run.sh ${{ matrix.api }} "$PWD/out" start hands film safe
+        run: mkdir -p out && bash w/check/android/run.sh ${{ matrix.api }} "$PWD/out" hands film safe
       - name: Keep the results
         if: always()
         shell: bash
