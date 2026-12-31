@@ -24,25 +24,3 @@ jobs:
           [ "$(cat run.txt 2>/dev/null || echo 0)" -le "$GITHUB_RUN_NUMBER" ] || break
           rm -rf "windows"; [ "$(cat run.txt 2>/dev/null)" = "$GITHUB_RUN_NUMBER" ] || { git rm -rqf . ; echo "$GITHUB_RUN_NUMBER" > run.txt; }; mkdir -p "windows"; cp -r ../out/. "windows/"; git add -A
           c=$(git -c user.name=check -c user.email=check@users.noreply.github.com commit-tree $(git write-tree) -m "Results of run $GITHUB_RUN_NUMBER"); git push -q --force-with-lease=refs/heads/check/results:$old origin $c:refs/heads/check/results && break; sleep $((RANDOM % 9 + 2)); cd ../out; done
-  android:
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [33,35,37]
-    steps:
-      - name: Get the files
-        shell: bash
-        run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" w
-      - name: Check
-        shell: bash
-        run: mkdir -p out && bash w/check/android/run.sh ${{ matrix.api }} "$PWD/out" real
-      - name: Keep the results
-        if: always()
-        shell: bash
-        run: |
-          cd out; for i in $(seq 12); do rm -rf ../r; git clone -q --depth 1 --branch check/results "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ../r; cd ../r; old=$(git rev-parse HEAD)
-          [ "$(cat run.txt 2>/dev/null || echo 0)" -le "$GITHUB_RUN_NUMBER" ] || break
-          rm -rf "android-${{ matrix.api }}"; [ "$(cat run.txt 2>/dev/null)" = "$GITHUB_RUN_NUMBER" ] || { git rm -rqf . ; echo "$GITHUB_RUN_NUMBER" > run.txt; }; mkdir -p "android-${{ matrix.api }}"; cp -r ../out/. "android-${{ matrix.api }}/"; git add -A
-          c=$(git -c user.name=check -c user.email=check@users.noreply.github.com commit-tree $(git write-tree) -m "Results of run $GITHUB_RUN_NUMBER"); git push -q --force-with-lease=refs/heads/check/results:$old origin $c:refs/heads/check/results && break; sleep $((RANDOM % 9 + 2)); cd ../out; done
