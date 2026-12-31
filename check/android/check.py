@@ -92,7 +92,7 @@ def kept(): # only what a version before 2.6 wrote can be read from outside
     try: return json.loads(sh(f'cat /data/data/{ID}/files/settings.txt'))
     except ValueError: return {}
 def kept_there(): # the lists of the person, seen in the page, and nothing to read in the file
-    closed = sh(f'head -c 8 /data/data/{ID}/files/settings.txt') == 'MMLSAFE1'; opens('mine'); time.sleep(4); g = find('My stocks'); g and sh(f'input tap {g[1]} {g[2]}'); r = wait(lambda: all(x in texts() for x in ('INFY', 'ITC', 'SBIN')), 15, 1); sh('input keyevent BACK'); return closed and (r or blind())
+    closed = sh(f'head -c 8 /data/data/{ID}/files/settings.txt') == 'MMLSAFE1'; opens('mine'); time.sleep(3); g = wait(lambda: find('My stocks'), 25, 1); g and sh(f'input tap {g[1]} {g[2]}'); r = wait(lambda: all(x in texts() for x in ('INFY', 'ITC', 'SBIN')), 15, 1); sh('input keyevent BACK'); return closed and (r or blind())
 MINE = {'watch': ['INFY.NS', 'ITC.NS', 'SBIN.NS'], 'alerts': [{'code': 'ITC.NS', 'level': 500, 'made': 1798265078932, 'id': '1a2b0f38494', 'dir': 'up', 'on': True}]}
 AT = [0]
 def fresh(apk, permission=True, opt=None, offers=NEW, change=False):
