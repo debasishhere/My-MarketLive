@@ -1,0 +1,23 @@
+system-images;android-35;google_apis;x86_64
+yes: standard output: Broken pipe
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+KVM (version 12) is installed and usable.
+accel
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+start 1: it runs
+Android 15, API 35, sdk_gphone64_x86_64, web viewer 124.0.6367.219, Thu Dec 31 16:01:48 IST 2026
+
+== the real release on GitHub, by itself  (10:31:48)
+  ok   it finds the new version
+     started by hand: Running job [FORCED]
+  ok   it installed itself: 2.5 -> 2.6
+     157 s after leaving the app
+  ok   it is the released file, byte for byte
+  ok   a quiet message says it
+  ok   no crash
+  ok   and with a click
+  ok   the same file
+  ok   no crash
+
+Android API 35: 8 of 8 passed

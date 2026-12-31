@@ -1,0 +1,263 @@
+12-31 16:02:13.942   514   566 W PackageManager: Not removing non-existent package com.debasish.mymarketlive
+12-31 16:02:13.967   514   566 I PackageManager: Integrity check passed for file:///data/app/vmdl171866660.tmp
+12-31 16:02:13.982   514   566 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:13.982   514   566 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:13.987   514   566 W ziparchive: Unable to open '/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/base.dm': No such file or directory
+12-31 16:02:13.987   514   566 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/base.apk pkg=com.debasish.mymarketlive isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/oat classLoaderContext=PCL[]{}
+12-31 16:02:13.988   444   695 V installd: DexInv: --- BEGIN '/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/base.apk' ---
+12-31 16:02:13.988   444   695 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/oat/x86_64/base.odex
+12-31 16:02:14.000  7644  7644 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=8 --zip-location=base.apk --oat-fd=9 --oat-location=/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/oat/x86_64/base.odex --input-vdex-fd=-1 --output-vdex-fd=10 --swap-fd=11 --classpath-dir=/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-31 16:02:14.000  7644  7644 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=10 --classpath-dir=/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info
+12-31 16:02:14.063   444   695 V installd: DexInv: --- END '/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/base.apk' (success) ---
+12-31 16:02:14.064   514   566 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.debasish.mymarketlive token=2 restoreSet=0
+12-31 16:02:14.065   514   566 D PackageInstallerSession: Marking session 171866660 as applied
+12-31 16:02:14.071   514   805 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10175, mPackageName='com.debasish.mymarketlive'}
+12-31 16:02:14.072  1035  1035 D MediaPlayerList: Name of package changed: com.debasish.mymarketlive
+12-31 16:02:14.097   514  1831 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-31 16:02:14.107  1070  1070 D CarrierSvcBindHelper: onPackageAdded: com.debasish.mymarketlive
+12-31 16:02:14.112  6103  6942 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.debasish.mymarketlive
+12-31 16:02:14.113  6103  7665 I FontLog : Package com.debasish.mymarketlive has no metadata [CONTEXT service_id=132 ]
+12-31 16:02:14.116  6159  7663 I BlockstoreStorage: Clearing Blockstore Data for package com.debasish.mymarketlive [CONTEXT service_id=258 ]
+12-31 16:02:14.122  1035  1035 D MediaPlayerList: Name of package changed: com.debasish.mymarketlive
+12-31 16:02:14.126  1070  1070 D ImsResolver: maybeAddedImsService, packageName: com.debasish.mymarketlive
+12-31 16:02:14.129   514  1860 W BackupTransportManager: Package com.debasish.mymarketlive enabled setting: 0
+12-31 16:02:14.141  1070  1070 D CarrierSvcBindHelper: onPackageModified: com.debasish.mymarketlive
+12-31 16:02:14.145  1070  1070 D ImsResolver: maybeAddedImsService, packageName: com.debasish.mymarketlive
+12-31 16:02:14.216   514   563 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/base.apk
+12-31 16:02:14.235   514   542 W PackageManager: Failed registering loading progress callback. Package is fully loaded.
+12-31 16:02:14.236   514   542 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.debasish.mymarketlive/com.debasish.mymarketlive.Glance} won't be persisted.
+12-31 16:02:14.241  1841  1841 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [19] apps [time=5, reason=com.debasish.mymarketlive is added]
+12-31 16:02:14.612   514   590 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.debasish.mymarketlive/.MainActivity} from uid 0
+12-31 16:02:14.645   514   881 D CoreBackPreview: Window{f9c129 u0 Splash Screen com.debasish.mymarketlive}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dab73c8, mPriority=0}
+12-31 16:02:14.646   514   544 I ActivityManager: Start proc 7719:com.debasish.mymarketlive/u0a175 for next-top-activity {com.debasish.mymarketlive/com.debasish.mymarketlive.MainActivity}
+12-31 16:02:14.703  7719  7719 I sh.mymarketlive: Using CollectorTypeCC GC.
+12-31 16:02:14.703  7719  7719 W sh.mymarketlive: Unexpected CPU variant for x86: x86_64.
+12-31 16:02:14.703  7719  7719 W sh.mymarketlive: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-31 16:02:14.819  7719  7719 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.debasish.mymarketlive
+12-31 16:02:14.835  7719  7719 V GraphicsEnvironment: ANGLE Developer option for 'com.debasish.mymarketlive' set to: 'default'
+12-31 16:02:14.841  7719  7719 V GraphicsEnvironment: ANGLE GameManagerService for com.debasish.mymarketlive: false
+12-31 16:02:14.878  7719  7719 W sh.mymarketlive: Entry not found
+12-31 16:02:15.222  7719  7747 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.debasish.mymarketlive/app_webview/variations_seed_new"
+12-31 16:02:15.222  7719  7747 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.debasish.mymarketlive/app_webview/variations_seed"
+12-31 16:02:15.328   514   544 I ActivityManager: Start proc 7752:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.debasish.mymarketlive/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 16:02:15.387  7752  7752 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-31 16:02:15.504   514   878 D ConnectivityService: requestNetwork for uid/pid:10175/7719 activeRequest: null callbackRequest: 157 [NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-31 16:02:15.507   514   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:02:15.507   514   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:02:15.507   514   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:02:15.507   514   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:02:16.199  7719  7719 W sh.mymarketlive: Long monitor contention with owner pool-2-thread-1 (7737) at com.mymarketlive.core.Engine com.debasish.mymarketlive.App.engine()(App.java:125) waiters=0 in void com.debasish.mymarketlive.App.store(java.lang.String, byte[]) for 657ms
+12-31 16:02:16.222   514  1140 D CoreBackPreview: Window{4779bcb u0 com.debasish.mymarketlive/com.debasish.mymarketlive.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9191ac1, mPriority=0}
+12-31 16:02:16.776   514   532 I ActivityTaskManager: Displayed com.debasish.mymarketlive/.MainActivity: +2s157ms
+12-31 16:02:16.840   514   878 W InputManager-JNI: Input channel object 'f9c129 Splash Screen com.debasish.mymarketlive (client)' was disposed without first being removed with the input manager!
+12-31 16:02:17.048  1716  1716 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.debasish.mymarketlive fieldId=-1 fieldName=null extras=null}, false)
+12-31 16:02:17.270   514  1140 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:17.271   514  1140 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:17.331   514  1140 W JobScheduler: Job didn't exist in JobStore: e5ace1b #u0a124/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-31 16:02:17.637   514  2659 W JobScheduler: Job didn't exist in JobStore: b28f936 #u0a119/-49 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-31 16:02:17.751  7719  7728 I sh.mymarketlive: NativeAlloc concurrent copying GC freed 825100(30MB) AllocSpace objects, 56(6092KB) LOS objects, 48% free, 25MB/49MB, paused 2.951ms,11us total 1.047s
+12-31 16:02:18.120  7719  7833 W PackageParser: Unknown element under <manifest>: queries at /data/user/0/com.debasish.mymarketlive/files/update/MyMarketLive-2.6.apk Binary XML file line #19
+12-31 16:02:18.124  7719  7833 W PackageParser: Unknown element under <service>: property at /data/user/0/com.debasish.mymarketlive/files/update/MyMarketLive-2.6.apk Binary XML file line #60
+12-31 16:02:19.211  7719  7728 I sh.mymarketlive: Background young concurrent copying GC freed 485757(20MB) AllocSpace objects, 104(8544KB) LOS objects, 42% free, 28MB/49MB, paused 105us,15us total 267.787ms
+12-31 16:02:20.615  7719  7728 I sh.mymarketlive: Background young concurrent copying GC freed 388501(12MB) AllocSpace objects, 60(10MB) LOS objects, 0% free, 50MB/50MB, paused 1.001ms,18us total 864.072ms
+12-31 16:02:21.595  7719  7728 I sh.mymarketlive: Background concurrent copying GC freed 1070884(37MB) AllocSpace objects, 88(10144KB) LOS objects, 42% free, 32MB/56MB, paused 30us,15us total 963.653ms
+12-31 16:02:22.108  7719  7886 W sh.mymarketlive: Long monitor contention with owner market-deep (7895) at boolean com.mymarketlive.core.Day.trades(java.lang.String, java.time.LocalDate)(Day.java:286) waiters=0 in java.lang.String com.mymarketlive.core.Day.json() for 306ms
+12-31 16:02:22.548  7719  7728 I sh.mymarketlive: Background young concurrent copying GC freed 715471(24MB) AllocSpace objects, 57(7364KB) LOS objects, 46% free, 28MB/52MB, paused 328us,16us total 203.035ms
+12-31 16:02:22.913  7719  7886 W sh.mymarketlive: Long monitor contention with owner market-deep (7895) at boolean com.mymarketlive.core.Day.trades(java.lang.String, java.time.LocalDate)(Day.java:286) waiters=0 in java.lang.String com.mymarketlive.core.Day.json() for 614ms
+12-31 16:02:24.803  7719  7728 I sh.mymarketlive: Background young concurrent copying GC freed 356352(10MB) AllocSpace objects, 45(8748KB) LOS objects, 20% free, 41MB/52MB, paused 102us,14us total 389.121ms
+12-31 16:02:25.308  7719  7728 I sh.mymarketlive: NativeAlloc concurrent copying GC freed 911235(28MB) AllocSpace objects, 60(4516KB) LOS objects, 49% free, 18MB/37MB, paused 34us,14us total 158.388ms
+12-31 16:02:25.967  7719  7728 I sh.mymarketlive: NativeAlloc concurrent copying GC freed 450346(13MB) AllocSpace objects, 38(1532KB) LOS objects, 49% free, 18MB/37MB, paused 34us,14us total 178.688ms
+12-31 16:02:26.647  7719  7728 I sh.mymarketlive: Background young concurrent copying GC freed 203934(7297KB) AllocSpace objects, 25(9632KB) LOS objects, 18% free, 30MB/37MB, paused 41us,14us total 267.831ms
+12-31 16:02:26.957  7719  7728 I sh.mymarketlive: Background concurrent copying GC freed 723312(22MB) AllocSpace objects, 21(6992KB) LOS objects, 49% free, 19MB/38MB, paused 139us,48us total 184.598ms
+12-31 16:02:27.498  7719  7728 I sh.mymarketlive: NativeAlloc concurrent copying GC freed 429349(13MB) AllocSpace objects, 1(1016KB) LOS objects, 47% free, 26MB/50MB, paused 34us,14us total 123.519ms
+12-31 16:02:30.277   514   881 W JobScheduler: Job didn't exist in JobStore: cd485ad #u0a119/-1000007 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-31 16:02:41.759   514  2644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.759   514  2644 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.760   514  1140 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.760   514  1140 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.760   514  1140 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.760   514  1140 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.761   514  1140 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.761   514  1140 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.762   514  2644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.762   514  2644 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.763   514  2644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.763   514  2644 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.775   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.775   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.776   514  1822 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.776   514  1822 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.784   514  1822 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.784   514  1822 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.784   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.784   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.785   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.785   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.786   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.786   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.786   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.786   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.788   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.788   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.789   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.789   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.790   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.790   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.791   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.791   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.791   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.791   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.792   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.792   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.816   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.816   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.828   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.828   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.828   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.828   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.850   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.850   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.881   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.881   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.881   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.881   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.883   514  2652 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.883   514  2652 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.935   514   589 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.935   514   589 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.938   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.938   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.939   514   881 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:41.939   514   881 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:41.999  6159  6234 W PeoplePU: 	at android.content.pm.IPackageManager$Stub$Proxy.getComponentEnabledSetting(IPackageManager.java:5916)
+12-31 16:02:41.999  6159  6234 W PeoplePU: 	at android.app.ApplicationPackageManager.getComponentEnabledSetting(ApplicationPackageManager.java:3068)
+12-31 16:02:41.999  6159  6234 W PeoplePU: 	at com.android.server.pm.IPackageManagerBase.getComponentEnabledSetting(IPackageManagerBase.java:387)
+12-31 16:02:41.999  6159  6234 W PeoplePU: 	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:2953)
+12-31 16:02:41.999  6159  6234 W PeoplePU: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:5980)
+12-31 16:02:42.000  6159  6234 W PeoplePU: 	at android.content.pm.IPackageManager$Stub$Proxy.getComponentEnabledSetting(IPackageManager.java:5916)
+12-31 16:02:42.000  6159  6234 W PeoplePU: 	at android.app.ApplicationPackageManager.getComponentEnabledSetting(ApplicationPackageManager.java:3068)
+12-31 16:02:42.000  6159  6234 W PeoplePU: 	at android.content.pm.IPackageManager$Stub$Proxy.getComponentEnabledSetting(IPackageManager.java:5916)
+12-31 16:02:42.000  6159  6234 W PeoplePU: 	at android.app.ApplicationPackageManager.getComponentEnabledSetting(ApplicationPackageManager.java:3068)
+12-31 16:02:42.057   514  2655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.057   514  2655 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.089   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.089   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.095   514  2655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.095   514  2655 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.096   514  1822 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.096   514  1822 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.096   514  1822 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.096   514  1822 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.115   514  1822 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.115   514  1822 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.116   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.116   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.117   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.117   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.117   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.117   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.117   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.117   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.118   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.118   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.175   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.175   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.176   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.176   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.176   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.176   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.177   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.177   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.177   514  2684 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.177   514  2684 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.181   514  2659 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.181   514  2659 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.181   514  2659 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.181   514  2659 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.181   514  2655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.181   514  2655 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.184   514  2655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.184   514  2655 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.187   514  2659 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.187   514  2659 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.332   514   820 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.332   514   820 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.335   514  2655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.339   514  2655 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.340   514   820 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.340   514   820 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.341   514  2655 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.341   514  2655 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:42.341   514  1822 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:02:42.341   514  1822 D PackageManager: Clear ephemeral installer activity
+12-31 16:02:43.049   514  1822 W JobScheduler: Job didn't exist in JobStore: 74d4928 #u0a124/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-31 16:02:53.062   514   881 W JobScheduler: Job didn't exist in JobStore: 921208c #u0a124/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-31 16:02:59.161   514  1820 W JobScheduler: Job didn't exist in JobStore: 1f62af2 #u0a119/-1000006 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-31 16:03:01.475  2001  2880 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.r.run(PG:5)
+12-31 16:03:01.479   514  1140 W JobScheduler: Job didn't exist in JobStore: df8d2d3 #u0a119/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-31 16:03:17.981   514  2644 W JobScheduler: Job didn't exist in JobStore: 79f2825 #u0a119/-1000008 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-31 16:04:39.281   514   566 E PackageManager: ERROR: could not load root hash from incremental install
+12-31 16:04:39.282   514   566 E PackageManager: Required verifier is null
+12-31 16:04:39.285   514   566 I PackageManager: Integrity check passed for file:///data/app/vmdl1149647055.tmp
+12-31 16:04:39.288   514   543 I ActivityManager: Force stopping com.debasish.mymarketlive appid=10175 user=-1: installPackageLI
+12-31 16:04:39.288   514   543 I ActivityManager: Killing 7719:com.debasish.mymarketlive/u0a175 (adj 700): stop com.debasish.mymarketlive due to installPackageLI
+12-31 16:04:39.289   514   543 I ActivityManager: Killing 7752:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a175i1 (adj 0): isolated not needed
+12-31 16:04:39.291   514   566 I PackageManager: Update package com.debasish.mymarketlive code path from /data/app/~~L0iGelnIokgu2QxDe7Ar5w==/com.debasish.mymarketlive-2DzqFQ7QPUQwMDCJruQJOQ== to /data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==; Retain data and using new
+12-31 16:04:39.294   514   543 W ActivityTaskManager: Force removing ActivityRecord{7d8244 u0 com.debasish.mymarketlive/.MainActivity} t10 f}}: app died, no saved state
+12-31 16:04:39.297   514   543 W InputManager-JNI: Input channel object '4779bcb com.debasish.mymarketlive/com.debasish.mymarketlive.MainActivity (client)' was disposed without first being removed with the input manager!
+12-31 16:04:39.317   514   766 D ConnectivityService: releasing NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ] (release request)
+12-31 16:04:39.348   514   566 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 16:04:39.348   514   566 D PackageManager: Clear ephemeral installer activity
+12-31 16:04:39.354   514   542 W UsageStatsService: Unexpected activity event reported! (com.debasish.mymarketlive/com.debasish.mymarketlive.MainActivity event : 23 instanceId : 263485271)
+12-31 16:04:39.355   514   566 W ziparchive: Unable to open '/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/base.dm': No such file or directory
+12-31 16:04:39.355   514   566 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/base.apk pkg=com.debasish.mymarketlive isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/oat classLoaderContext=PCL[]{}
+12-31 16:04:39.355   444   662 V installd: DexInv: --- BEGIN '/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/base.apk' ---
+12-31 16:04:39.355   444   662 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/oat/x86_64/base.odex
+12-31 16:04:39.371   514  1822 V ActivityManager: Got obituary of 7719:com.debasish.mymarketlive
+12-31 16:04:39.398  8637  8637 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=8 --zip-location=base.apk --oat-fd=9 --oat-location=/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/oat/x86_64/base.odex --input-vdex-fd=-1 --output-vdex-fd=10 --swap-fd=11 --classpath-dir=/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-31 16:04:39.398  8637  8637 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=10 --classpath-dir=/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info
+12-31 16:04:39.592   444   662 V installd: DexInv: --- END '/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/base.apk' (success) ---
+12-31 16:04:39.595   514   566 I ActivityManager: Force stopping com.debasish.mymarketlive appid=10175 user=0: pkg removed
+12-31 16:04:39.634   514   566 I ActivityManager: Force stopping com.debasish.mymarketlive appid=10175 user=0: pkg removed
+12-31 16:04:39.657   514   566 D PackageInstallerSession: Marking session 1149647055 as applied
+12-31 16:04:39.664  1035  1035 D MediaPlayerList: Name of package changed: com.debasish.mymarketlive
+12-31 16:04:39.667   514   805 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10175, mPackageName='com.debasish.mymarketlive'}
+12-31 16:04:39.676   514   543 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-31 16:04:39.687   514   544 I ActivityManager: Start proc 8657:com.debasish.mymarketlive/u0a175 for broadcast {com.debasish.mymarketlive/com.debasish.mymarketlive.BootReceiver}
+12-31 16:04:39.693   514   805 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10175, mPackageName='com.debasish.mymarketlive'}
+12-31 16:04:39.721  1070  1070 D CarrierSvcBindHelper: onPackageUpdateFinished: com.debasish.mymarketlive
+12-31 16:04:39.724  1070  1070 D CarrierSvcBindHelper: onPackageModified: com.debasish.mymarketlive
+12-31 16:04:39.733   514   514 I Telecom : CarModeTracker: Package com.debasish.mymarketlive is not tracked.: SSH.oR@AcA
+12-31 16:04:39.743  8657  8657 I sh.mymarketlive: Using CollectorTypeCC GC.
+12-31 16:04:39.743  8657  8657 W sh.mymarketlive: Unexpected CPU variant for x86: x86_64.
+12-31 16:04:39.743  8657  8657 W sh.mymarketlive: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-31 16:04:39.773   514   563 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/base.apk
+12-31 16:04:39.790  1070  1070 D ImsResolver: maybeAddedImsService, packageName: com.debasish.mymarketlive
+12-31 16:04:39.822  8657  8657 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.debasish.mymarketlive
+12-31 16:04:39.842  8657  8657 V GraphicsEnvironment: ANGLE Developer option for 'com.debasish.mymarketlive' set to: 'default'
+12-31 16:04:39.850   514   563 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~A7Y94zzkF331TveTJcFP4g==/com.debasish.mymarketlive-GBB7SD5BsduGpHKIl-_uQg==/base.apk
+12-31 16:04:39.852  8657  8657 V GraphicsEnvironment: ANGLE GameManagerService for com.debasish.mymarketlive: false
+12-31 16:04:39.868  6103  8673 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.debasish.mymarketlive
+12-31 16:04:39.877  6159  8624 W SQLiteLog: (28) double-quoted string literal: "com.debasish.mymarketlive"
+12-31 16:04:39.887   514   514 W AlarmManager: Package com.debasish.mymarketlive, uid 10175 lost permission to set exact alarms!
+12-31 16:04:39.917   514   542 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.debasish.mymarketlive/com.debasish.mymarketlive.Glance} won't be persisted.
+12-31 16:04:39.977  6103  8676 I FontLog : Package com.debasish.mymarketlive has no metadata [CONTEXT service_id=132 ]
+12-31 16:04:40.886   514   530 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.debasish.mymarketlive/.MainActivity} from uid 0
+12-31 16:04:40.923   514  1140 D CoreBackPreview: Window{e280be7 u0 Splash Screen com.debasish.mymarketlive}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2a23139, mPriority=0}
+12-31 16:04:41.393  8657  8708 W sh.mymarketlive: Long monitor contention with owner main (8657) at com.mymarketlive.core.Engine com.debasish.mymarketlive.App.engine()(App.java:133) waiters=0 in com.mymarketlive.core.Engine com.debasish.mymarketlive.App.engine() for 1.474s
+12-31 16:04:41.436  8657  8657 W sh.mymarketlive: Entry not found
+12-31 16:04:41.535   514  1820 I ActivityManager: Start proc 8767:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.debasish.mymarketlive/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 16:04:41.575  8767  8767 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-31 16:04:41.686   514  1817 D ConnectivityService: requestNetwork for uid/pid:10175/8657 activeRequest: null callbackRequest: 165 [NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-31 16:04:41.688   514   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:04:41.688   514   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:04:41.688   514   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:04:41.688   514   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10175 RequestorUid: 10175 RequestorPkg: com.debasish.mymarketlive UnderlyingNetworks: Null] ]
+12-31 16:04:41.911   514   589 D CoreBackPreview: Window{ef9d869 u0 com.debasish.mymarketlive/com.debasish.mymarketlive.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8f7038f, mPriority=0}
+12-31 16:04:42.917   514   532 I ActivityTaskManager: Displayed com.debasish.mymarketlive/.MainActivity: +2s30ms
+12-31 16:04:43.108  1716  1716 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.debasish.mymarketlive fieldId=-1 fieldName=null extras=null}, false)
+12-31 16:04:43.357   514  1817 D CoreBackPreview: Window{e280be7 u0 Splash Screen com.debasish.mymarketlive}: Setting back callback null
+12-31 16:04:43.357   514  1817 W InputManager-JNI: Input channel object 'e280be7 Splash Screen com.debasish.mymarketlive (client)' was disposed without first being removed with the input manager!
+12-31 16:04:43.586  8657  8667 I sh.mymarketlive: NativeAlloc concurrent copying GC freed 753658(27MB) AllocSpace objects, 69(7004KB) LOS objects, 32% free, 50MB/74MB, paused 84us,14us total 1.579s
+12-31 16:04:44.655  8657  8667 I sh.mymarketlive: Background young concurrent copying GC freed 934713(37MB) AllocSpace objects, 152(17MB) LOS objects, 52% free, 21MB/45MB, paused 47us,13us total 126.635ms
+12-31 16:04:45.386  8657  8667 I sh.mymarketlive: Background young concurrent copying GC freed 509054(18MB) AllocSpace objects, 50(10076KB) LOS objects, 47% free, 23MB/45MB, paused 137us,13us total 164.419ms

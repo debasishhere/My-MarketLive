@@ -1,0 +1,40 @@
+[   10.138349] ephemeral0: Can't lookup blockdev
+[   10.192376] systemd-fstab-generator[1047]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.069457] ephemeral0: Can't lookup blockdev
+[   11.211617] kauditd_printk_skb: 174 callbacks suppressed
+[   11.211621] audit: type=1400 audit(1798712922.905:186): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1228 comm="apparmor_parser"
+[   11.310481] audit: type=1400 audit(1798712922.999:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1294 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   11.326716] audit: type=1400 audit(1798712923.021:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1294 comm="systemd-detect-" capability=38  capname="perfmon"
+[   11.326791] audit: type=1400 audit(1798712923.021:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1294 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   11.614029] loop0: detected capacity change from 0 to 8
+[   11.699181] NET: Registered PF_QIPCRTR protocol family
+[   11.924335] audit: type=1400 audit(1798712923.619:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1454 comm="apparmor_parser"
+[   12.378277] audit: type=1400 audit(1798712924.073:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1634 comm="apparmor_parser"
+[   12.690399] Initializing XFRM netlink socket
+[   12.711072] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.842375] systemd-fstab-generator[1900]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.217969] systemd-fstab-generator[2030]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.558932] Adding 3145724k swap on /swapfile.  Priority:-1 extents:3 across:24240124k 
+[   30.783068] hv_netvsc 6045bdb6-ce33-6045-bdb6-ce336045bdb6 eth0: VF slot 1 added
+[   30.784511] hv_pci ab7fb965-722b-4dbb-9932-e7fa5c83d74f: PCI VMBus probing: Using version 0x10004
+[   30.786429] hv_pci ab7fb965-722b-4dbb-9932-e7fa5c83d74f: PCI host bridge to bus 722b:00
+[   30.786436] pci_bus 722b:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   30.786442] pci_bus 722b:00: No busn resource found for root bus, will use [bus 00-ff]
+[   30.791231] pci 722b:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   30.795647] pci 722b:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   30.798480] pci 722b:00:02.0: enabling Extended Tags
+[   30.814693] pci 722b:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at 722b:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   30.825743] pci_bus 722b:00: busn_res: [bus 00-ff] end is updated to 00
+[   30.825756] pci 722b:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   31.203151] mlx5_core 722b:00:02.0: enabling device (0000 -> 0002)
+[   31.207080] mlx5_core 722b:00:02.0: firmware version: 14.30.5026
+[   31.368889] mlx5_core 722b:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   31.457440] hv_netvsc 6045bdb6-ce33-6045-bdb6-ce336045bdb6 eth0: VF registering: eth1
+[   31.457498] mlx5_core 722b:00:02.0 eth1: joined to eth0
+[   31.458108] mlx5_core 722b:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   31.526091] mlx5_core 722b:00:02.0 enP29227s1: renamed from eth1
+[   31.642681] mlx5_core 722b:00:02.0 enP29227s1: Link up
+[   31.668587] hv_netvsc 6045bdb6-ce33-6045-bdb6-ce336045bdb6 eth0: Data path switched to VF: enP29227s1
+[   31.679056] MACsec IEEE 802.1AE
+[   48.947343] hv_balloon: Max. dynamic memory size: 16384 MB
+[   80.451456] kvm: kvm [2533]: vcpu0, guest rIP: 0xffffffffa2864d95 Unhandled WRMSR(0xc0010007) = 0xffff

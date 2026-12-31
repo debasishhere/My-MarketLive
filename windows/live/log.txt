@@ -1,0 +1,37 @@
+Microsoft Windows Server 2025 Datacenter
+screen Size(width=1024, height=768), now (0, Size(width=1600, height=900))
+
+== installed 2.3 meets the real release 2.6  (10:29:32)
+  ok   2.3 is installed
+  ok   runs
+  ok   it finds the new version on GitHub by itself
+  ok   it loads and installs 2.6
+  ok   the app is back by itself
+     back after 8.4 s
+  ok   it is the released program
+  ok   lists and alerts are still there
+  ok   the old files are gone
+  ok   removed without a trace
+
+== 2.3 without installing meets the real release  (10:30:47)
+  ok   runs
+  ok   it finds the new version on GitHub by itself
+  ok   it loads and installs 2.6
+  ok   the app is back by itself
+     back after 8.2 s
+  ok   it is the released program
+  ok   only the new .exe is left
+  ok   it is byte for byte the released file
+  ok   closes
+
+== the quiet way with the real release  (10:31:32)
+  ok   the released 2.5 is installed
+  ok   runs
+  ok   it loads the real 2.6 by itself
+  ok   the file is the released one
+  ok   closing the window installs it
+     2.8 s after closing
+  ok   the app stays closed
+  ok   the next start is the released program
+
+24 of 24 passed
