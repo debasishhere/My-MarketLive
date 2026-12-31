@@ -10,7 +10,7 @@ emulator -accel-check | tail -2 || true
 # Since 31 Dec 2026, 9:40 am IST, the emulator freezes in 6 of 10 starts about a minute after an app was opened, with Android 13 to 16 and with every version of the app.
 # So it is started, warmed up with the app, and started again when it has frozen.
 for try in 1 2 3 4 5 6; do
-  (nohup emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores 4 > "$OUT/emulator.txt" 2>&1 &)
+  (nohup emulator -avd t -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -cores 4 > "$OUT/emulator.txt" 2>&1 &)
   timeout 420 adb wait-for-device; for i in $(seq 200); do [ "$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 8; adb root > /dev/null || true; sleep 4; timeout 60 adb wait-for-device || true
   for p in com.google.android.gms com.google.android.gsf com.android.vending com.google.android.apps.messaging com.google.android.googlequicksearchbox com.google.android.apps.wellbeing com.google.android.as; do timeout 20 adb shell pm disable-user --user 0 $p; done > /dev/null 2>&1 || true
   timeout 60 adb install -r "$D/old.apk" > /dev/null 2>&1 || true; timeout 30 adb shell am start -n com.debasish.mymarketlive/.MainActivity > /dev/null 2>&1 || true; sleep 80
